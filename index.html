@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Fira+Code:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Fira+Code:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
@@ -26,12 +26,14 @@
       height: 100%;
       overflow: hidden;
       background-color: var(--bg);
-      color: #e5e7eb;
+      color: #f1f5f9;
       font-family: 'Inter', sans-serif;
     }
 
     .font-mono-code {
       font-family: 'IBM Plex Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     input[type="range"].cyber-slider {
@@ -65,9 +67,9 @@
     #divider {
       height: 6px;
       cursor: row-resize;
-      background: #0a0a0c;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -77,14 +79,14 @@
       touch-action: none;
     }
     #divider:hover, #divider.dragging {
-      background: rgba(56, 189, 248, 0.22);
+      background: rgba(56, 189, 248, 0.28);
     }
     #divider::after {
       content: "";
       width: 44px;
       height: 2px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.45);
     }
 
     #code-scroll-container::-webkit-scrollbar {
@@ -92,10 +94,10 @@
       height: 6px;
     }
     #code-scroll-container::-webkit-scrollbar-track {
-      background: #000000;
+      background: #020617;
     }
     #code-scroll-container::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(148, 163, 184, 0.35);
       border-radius: 9999px;
     }
 
@@ -103,30 +105,34 @@
       display: none !important;
     }
 
+    /* CODE NỀN RÕ NÉT HƠN */
     .code-line {
       display: flex;
-      line-height: 1.42;
+      line-height: 1.55;
       white-space: pre;
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.015em;
     }
     @media (min-width: 768px) {
       .code-line {
-        font-size: 12px;
+        font-size: 13px;
       }
     }
     .code-ln {
-      width: 44px;
+      width: 46px;
       flex-shrink: 0;
       text-align: right;
-      padding-right: 12px;
-      color: rgba(148, 163, 184, 0.45);
+      padding-right: 14px;
+      color: rgba(148, 163, 184, 0.72);
       user-select: none;
     }
     .code-text {
-      color: rgba(226, 232, 240, 0.9);
+      color: #e2e8f0;
     }
     .code-comment {
-      color: rgba(148, 163, 184, 0.68);
+      color: #7dd3fc;
+      opacity: 0.9;
     }
   </style>
 </head>
@@ -145,80 +151,3 @@
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" id="dot-code"></span>
         Code
-      </button>
-
-      <button id="btn-play-pause" type="button" title="Phát / Tạm dừng"
-        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/15 hover:bg-white/20 active:scale-95 transition-all">
-        Tạm dừng
-      </button>
-
-      <button id="btn-toggle-panel" type="button" title="Mở rộng / Thu gọn bảng điều khiển"
-        class="px-2 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15 transition-all">
-        ⚙
-      </button>
-    </div>
-
-    <div id="advanced-panel" class="hidden flex-col gap-2.5 p-3 rounded-2xl border border-white/15 bg-black/80 backdrop-blur-xl shadow-2xl text-xs">
-      <div class="flex items-center justify-between gap-3 pb-2 border-b border-white/10 font-mono-code">
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">FPS:</span>
-          <span id="stat-fps" class="text-sky-300 font-bold">60</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">Ô lưới:</span>
-          <span id="stat-pixels" class="text-amber-300 font-bold">0</span>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-medium">Pha hiện tại:</span>
-          <span id="stat-phase-name" class="text-sky-300 font-mono-code text-[11px]">Thiên Hà 3D</span>
-        </div>
-        <input id="slider-timeline" type="range" min="0" max="1000" value="280" class="cyber-slider w-full" />
-        <div class="flex flex-wrap gap-1 pt-0.5">
-          <button data-phase="0" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 border border-white/10 text-[10px]">1. Cyan</button>
-          <button data-phase="1" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px]">2. Vàng</button>
-          <button data-phase="2" class="phase-btn px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-orange-500/40 border border-amber-400/40 text-[10px]">3. Galaxy</button>
-          <button data-phase="3" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-red-500/30 border border-white/10 text-[10px]">4. Đỏ</button>
-          <button data-phase="4" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-yellow-500/30 border border-white/10 text-[10px]">5. Bùng nổ</button>
-          <button data-phase="5" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-fuchsia-500/30 border border-white/10 text-[10px]">6. Cầu vồng</button>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-medium">Độ mịn ký tự</span>
-          <span id="stat-density-label" class="text-emerald-300 font-mono-code text-[11px]">Cao</span>
-        </div>
-        <input id="slider-density" type="range" min="1" max="3" step="1" value="2" class="cyber-slider w-full" />
-        <div class="flex justify-between text-[10px] text-slate-400">
-          <span>Vừa</span>
-          <span>Cao</span>
-          <span>Siêu mịn</span>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-        <button id="btn-auto-cam" type="button"
-          class="flex-1 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 text-[11px] font-medium hover:bg-sky-500/30">
-          Tự động 3D: BẬT
-        </button>
-        <button id="btn-reset" type="button"
-          class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] font-medium hover:bg-white/20">
-          Đặt lại
-        </button>
-      </div>
-      <div class="text-[10px] text-slate-400 text-center">
-        Kéo chuột/chạm để xoay 3D · Cuộn để phóng to
-      </div>
-    </div>
-  </div>
-
-  <!-- BỐ CỤC CHIA 2 PHẦN: HÌNH ẢNH / CODE -->
-  <div id="app-container" class="flex flex-col w-full h-full bg-black">
-    <div id="visual-panel" class="relative w-full overflow-hidden bg-black" style="height: 58%;">
-      <canvas id="cosmic-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-      <div class="pointer-events-none fixed sm:absolute bottom-2 right-3 text-[10px] font-mono-code text-white/45 bg-black/40 px-2 py-0.5 rounded-full border border-white/10 hidden sm:block">
-        <span id="corner-hint">Pha 3: Thiên Hà 3D · 60 FPS</span>
-      </div>
