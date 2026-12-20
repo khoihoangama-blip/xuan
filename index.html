@@ -92,4 +92,719 @@
  width: 6px;
  height: 6px;
  }
- #code-scroll-container::-webkit-scrollbar
+ #code-scroll-container::-webkit-scrollbar-track {
+ background: #000000;
+ }
+ #code-scroll-container::-webkit-scrollbar-thumb {
+ background: rgba(255, 255, 255, 0.18);
+ border-radius: 9999px;
+ }
+
+ .panel-hidden {
+ display: none !important;
+ }
+
+ .code-line {
+ display: flex;
+ line-height: 1.42;
+ white-space: pre;
+ font-size: 11px;
+ }
+ @media (min-width: 768px) {
+ .code-line {
+ font-size: 12px;
+ }
+ }
+ .code-ln {
+ width: 44px;
+ flex-shrink: 0;
+ text-align: right;
+ padding-right: 12px;
+ color: rgba(148, 163, 184, 0.45);
+ user-select: none;
+ }
+ .code-text {
+ color: rgba(226, 232, 240, 0.9);
+ }
+ .code-comment {
+ color: rgba(148, 163, 184, 0.68);
+ }
+ </style>
+</head>
+<body class="bg-black text-white select-none">
+
+ <!-- TOP-LEFT FIXED GLASSMORPHIC CONTROL PANEL -->
+ <div id="control-hud" class="fixed top-3 left-3 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-xs">
+ <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl border border-white/15 bg-black/75 backdrop-blur-md shadow-2xl">
+ <button id="btn-toggle-visual" type="button"
+ class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95">
+ <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]" id="dot-visual"></span>
+ Hình ảnh
+ </button>
+
+ <button id="btn-toggle-code" type="button"
+ class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95">
+ <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" id="dot-code"></span>
+ Code
+ </button>
+
+ <button id="btn-play-pause" type="button" title="Phát / Tạm dừng"
+ class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/15 hover:bg-white/20 active:scale-95 transition-all">
+ Tạm dừng
+ </button>
+
+ <button id="btn-toggle-panel" type="button" title="Mở rộng / Thu gọn bảng điều khiển"
+ class="px-2 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15 transition-all">
+ ⚙
+ </button>
+ </div>
+
+ <div id="advanced-panel" class="hidden flex-col gap-2.5 p-3 rounded-2xl border border-white/15 bg-black/80 backdrop-blur-xl shadow-2xl text-xs">
+ <div class="flex items-center justify-between gap-3 pb-2 border-b border-white/10 font-mono-code">
+ <div class="flex items-center gap-1.5">
+ <span class="text-slate-400">FPS:</span>
+ <span id="stat-fps" class="text-sky-300 font-bold">60</span>
+ </div>
+ <div class="flex items-center gap-1.5">
+ <span class="text-slate-400">Ô ma trận:</span>
+ <span id="stat-pixels" class="text-amber-300 font-bold">0</span>
+ </div>
+ </div>
+
+ <div class="flex flex-col gap-1.5">
+ <div class="flex items-center justify-between">
+ <span class="text-slate-300 font-medium">Pha hiện tại:</span>
+ <span id="stat-phase-name" class="text-sky-300 font-mono-code text-[11px]">Mở mắt Cyan</span>
+ </div>
+ <input id="slider-timeline" type="range" min="0" max="1000" value="0" class="cyber-slider w-full" />
+ <div class="flex flex-wrap gap-1 pt-0.5">
+ <button data-phase="0" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 border border-white/10 text-[10px]">1. Cyan</button>
+ <button data-phase="1" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px]">2. Vàng</button>
+ <button data-phase="2" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-orange-500/30 border border-white/10 text-[10px]">3. Thiên hà</button>
+ <button data-phase="3" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-red-500/30 border border-white/10 text-[10px]">4. Đỏ</button>
+ <button data-phase="4" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-yellow-500/30 border border-white/10 text-[10px]">5. Bùng nổ</button>
+ <button data-phase="5" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-fuchsia-500/30 border border-white/10 text-[10px]">6. Cầu vồng</button>
+ </div>
+ </div>
+
+ <div class="flex flex-col gap-1">
+ <div class="flex items-center justify-between">
+ <span class="text-slate-300 font-medium">Độ mịn điểm ảnh (Sao)</span>
+ <span id="stat-density-label" class="text-emerald-300 font-mono-code text-[11px]">Cao</span>
+ </div>
+ <input id="slider-density" type="range" min="1" max="3" step="1" value="2" class="cyber-slider w-full" />
+ <div class="flex justify-between text-[10px] text-slate-400">
+ <span>Thường</span>
+ <span>Cao</span>
+ <span>Cực đại (Siêu mịn)</span>
+ </div>
+ </div>
+
+ <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+ <button id="btn-auto-cam" type="button"
+ class="flex-1 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 text-[11px] font-medium hover:bg-sky-500/30">
+ Tự động 3D: BẬT
+ </button>
+ <button id="btn-reset" type="button"
+ class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] font-medium hover:bg-white/20">
+ Đặt lại
+ </button>
+ </div>
+ <div class="text-[10px] text-slate-400 text-center">
+ Kéo chuột/chạm lên vùng Hình ảnh để xoay 3D · Cuộn để phóng to
+ </div>
+ </div>
+ </div>
+
+ <!-- MAIN SPLIT-SCREEN LAYOUT -->
+ <div id="app-container" class="flex flex-col w-full h-full bg-black">
+ <div id="visual-panel" class="relative w-full overflow-hidden bg-black" style="height: 54%;">
+ <canvas id="cosmic-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+ <div class="pointer-events-none fixed sm:absolute bottom-2 right-3 text-[10px] font-mono-code text-white/45 bg-black/40 px-2 py-0.5 rounded-full border border-white/10 hidden sm:block">
+ <span id="corner-hint">Pha 1 · 60 FPS</span>
+ </div>
+ </div>
+
+ <div id="divider" title="Kéo để thay đổi tỷ lệ Hình ảnh / Code"></div>
+
+ <div id="code-panel" class="relative w-full overflow-hidden bg-black flex flex-col" style="height: calc(46% - 6px);">
+ <div id="code-scroll-container" class="w-full h-full overflow-y-auto overflow-x-hidden px-2 sm:px-4 py-2 font-mono-code select-text">
+ <div id="code-content"></div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ (() => {
+ const TOTAL_CYCLE = 38.0;
+ const PHASES = [
+ { id: 0, name: 'Mở mắt Cyan', start: 0.0, end: 5.5 },
+ { id: 1, name: 'Mắt Hoàng Kim', start: 5.5, end: 10.5 },
+ { id: 2, name: 'Thiên Hà 3D', start: 10.5, end: 19.5 },
+ { id: 3, name: 'Nhật Thực Đỏ', start: 19.5, end: 24.5 },
+ { id: 4, name: 'Sụp Đổ & Bùng Nổ', start: 24.5, end: 27.5 },
+ { id: 5, name: 'Tinh Vân Cầu Vồng', start: 27.5, end: 35.0 },
+ { id: 6, name: 'Khép Mắt', start: 35.0, end: 38.0 }
+ ];
+
+ // CHỈ DÙNG BẢNG CHỮ CÁI (A-Z, a-z) VÀ DẤU "/"
+ const MATRIX_STREAM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz/';
+
+ const PYTHON_SOURCE_LINES = [
+ 'import math',
+ 'import numpy as np',
+ '',
+ '# ===================================================================',
+ '# MA TRẬN ĐIỂM ẢNH DẠNG SAO (A-Z / a-z / "/") — THẲNG CỘT DỌC',
+ '# ===================================================================',
+ 'STAR_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz/"',
+ 'FONT_FAMILY = "Fira Code, IBM Plex Mono, monospace"',
+ '',
+ 'def project_to_vertical_grid(x, y, z, cols, rows, yaw, pitch, roll, dist):',
+ ' """Chiếu tọa độ 3D vào đúng ô (col, row) thẳng tuyệt đối theo chiều dọc."""',
+ ' cy, sy = math.cos(yaw), math.sin(yaw)',
+ ' cp, sp = math.cos(pitch), math.sin(pitch)',
+ ' cr, sr = math.cos(roll), math.sin(roll)',
+ ' x1 = x * cy + z * sy',
+ ' z1 = -x * sy + z * cy',
+ ' y2 = y * cp - z1 * sp',
+ ' z2 = y * sp + z1 * cp',
+ ' x3 = x1 * cr - y2 * sr',
+ ' y3 = x1 * sr + y2 * cr',
+ ' depth = z2 + dist',
+ ' if depth < 1.5:',
+ ' return None',
+ ' scale = min(cols, rows) * 1.12 / depth',
+ ' col = int(cols * 0.5 + x3 * scale)',
+ ' row = int(rows * 0.5 - y3 * scale * 0.65)',
+ ' return (col, row)',
+ '',
+ 'def accumulate_additive_star(r_buf, g_buf, b_buf, c_buf, col, row, r, g, b, w):',
+ ' """Cộng dồn nhiều ký tự trùng ô dọc để tăng độ sáng rực như sao."""',
+ ' idx = row * cols + col',
+ ' r_buf[idx] += r * w',
+ ' g_buf[idx] += g * w',
+ ' b_buf[idx] += b * w',
+ ' c_buf[idx] += 1 # Đếm số lớp ký tự ghép chồng',
+ '',
+ 'if __name__ == "__main__":',
+ ' print("Cosmic Eye Vertical Star-Matrix Engine @ 60 FPS")',
+ ];
+
+ const EXPANDED_CODE = [];
+ for (let rep = 0; rep < 6; rep++) {
+ for (let i = 0; i < PYTHON_SOURCE_LINES.length; i++) {
+ EXPANDED_CODE.push(PYTHON_SOURCE_LINES[i]);
+ }
+ }
+
+ const codeContentEl = document.getElementById('code-content');
+ const codeScrollEl = document.getElementById('code-scroll-container');
+
+ function escapeHtml(str) {
+ return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ }
+
+ function renderCodeDOM() {
+ const frag = document.createDocumentFragment();
+ for (let i = 0; i < EXPANDED_CODE.length; i++) {
+ const raw = EXPANDED_CODE[i];
+ const row = document.createElement('div');
+ row.className = 'code-line';
+
+ const ln = document.createElement('span');
+ ln.className = 'code-ln';
+ ln.textContent = String(i + 1).padStart(3, ' ');
+
+ const tx = document.createElement('span');
+ const trimmed = raw.trimStart();
+ if (trimmed.startsWith('#')) {
+ tx.className = 'code-comment';
+ tx.textContent = raw;
+ } else {
+ tx.className = 'code-text';
+ const commentIdx = raw.indexOf('#');
+ if (commentIdx !== -1) {
+ tx.innerHTML = `${escapeHtml(raw.slice(0, commentIdx))}<span class="code-comment">${escapeHtml(raw.slice(commentIdx))}</span>`;
+ } else {
+ tx.textContent = raw;
+ }
+ }
+
+ row.appendChild(ln);
+ row.appendChild(tx);
+ frag.appendChild(row);
+ }
+ codeContentEl.appendChild(frag);
+ }
+ renderCodeDOM();
+
+ // STATE
+ let showVisual = true;
+ let showCode = true;
+ let visualRatio = 0.54;
+ let paused = false;
+ let autoOrbit = true;
+ let densityLevel = 2;
+ let simTime = 0.0;
+ let userScrollingCode = false;
+ let codeScrollTimeout = null;
+
+ let camYaw = 0.0;
+ let camPitch = 0.08;
+ let camRoll = 0.0;
+ let camDist = 16.5;
+
+ const visualPanel = document.getElementById('visual-panel');
+ const codePanel = document.getElementById('code-panel');
+ const divider = document.getElementById('divider');
+ const btnToggleVisual = document.getElementById('btn-toggle-visual');
+ const btnToggleCode = document.getElementById('btn-toggle-code');
+ const dotVisual = document.getElementById('dot-visual');
+ const dotCode = document.getElementById('dot-code');
+ const btnPlayPause = document.getElementById('btn-play-pause');
+ const btnTogglePanel = document.getElementById('btn-toggle-panel');
+ const advancedPanel = document.getElementById('advanced-panel');
+ const sliderTimeline = document.getElementById('slider-timeline');
+ const sliderDensity = document.getElementById('slider-density');
+ const statDensityLabel = document.getElementById('stat-density-label');
+ const statFps = document.getElementById('stat-fps');
+ const statPixels = document.getElementById('stat-pixels');
+ const statPhaseName = document.getElementById('stat-phase-name');
+ const cornerHint = document.getElementById('corner-hint');
+ const btnAutoCam = document.getElementById('btn-auto-cam');
+ const btnReset = document.getElementById('btn-reset');
+
+ function applyLayout() {
+ if (showVisual && showCode) {
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.remove('panel-hidden');
+ divider.classList.remove('panel-hidden');
+ const pct = Math.round(visualRatio * 100);
+ visualPanel.style.height = `${pct}%`;
+ codePanel.style.height = `calc(${100 - pct}% - 6px)`;
+ } else if (showVisual && !showCode) {
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.add('panel-hidden');
+ divider.classList.add('panel-hidden');
+ visualPanel.style.height = '100%';
+ } else if (!showVisual && showCode) {
+ visualPanel.classList.add('panel-hidden');
+ codePanel.classList.remove('panel-hidden');
+ divider.classList.add('panel-hidden');
+ codePanel.style.height = '100%';
+ } else {
+ showVisual = true;
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.add('panel-hidden');
+ divider.classList.add('panel-hidden');
+ visualPanel.style.height = '100%';
+ }
+
+ btnToggleVisual.className = showVisual
+ ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95'
+ : 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
+ dotVisual.className = showVisual ? 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]' : 'w-2 h-2 rounded-full bg-slate-500';
+
+ btnToggleCode.className = showCode
+ ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95'
+ : 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
+ dotCode.className = showCode ? 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'w-2 h-2 rounded-full bg-slate-500';
+
+ resizeCanvas();
+ }
+
+ btnToggleVisual.addEventListener('click', () => {
+ showVisual = !showVisual;
+ if (!showVisual && !showCode) showCode = true;
+ applyLayout();
+ });
+
+ btnToggleCode.addEventListener('click', () => {
+ showCode = !showCode;
+ if (!showCode && !showVisual) showVisual = true;
+ applyLayout();
+ });
+
+ btnPlayPause.addEventListener('click', () => {
+ paused = !paused;
+ btnPlayPause.textContent = paused ? 'Phát' : 'Tạm dừng';
+ });
+
+ btnTogglePanel.addEventListener('click', () => {
+ advancedPanel.classList.toggle('hidden');
+ advancedPanel.classList.toggle('flex');
+ });
+
+ sliderTimeline.addEventListener('input', (e) => {
+ simTime = (Number(e.target.value) / 1000) * TOTAL_CYCLE;
+ });
+
+ document.querySelectorAll('.phase-btn').forEach((btn) => {
+ btn.addEventListener('click', () => {
+ const idx = Number(btn.getAttribute('data-phase'));
+ if (PHASES[idx]) simTime = PHASES[idx].start + 0.2;
+ });
+ });
+
+ sliderDensity.addEventListener('input', (e) => {
+ densityLevel = Number(e.target.value);
+ statDensityLabel.textContent = densityLevel === 1 ? 'Thường' : (densityLevel === 2 ? 'Cao' : 'Cực đại (Siêu mịn)');
+ allocateGrid();
+ });
+
+ btnAutoCam.addEventListener('click', () => {
+ autoOrbit = !autoOrbit;
+ btnAutoCam.textContent = autoOrbit ? 'Tự động 3D: BẬT' : 'Tự động 3D: TẮT';
+ });
+
+ btnReset.addEventListener('click', () => {
+ simTime = 0.0;
+ camYaw = 0.0;
+ camPitch = 0.08;
+ camRoll = 0.0;
+ camDist = 16.5;
+ autoOrbit = true;
+ btnAutoCam.textContent = 'Tự động 3D: BẬT';
+ paused = false;
+ btnPlayPause.textContent = 'Tạm dừng';
+ });
+
+ codeScrollEl.addEventListener('wheel', () => {
+ userScrollingCode = true;
+ clearTimeout(codeScrollTimeout);
+ codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
+ }, { passive: true });
+ codeScrollEl.addEventListener('touchmove', () => {
+ userScrollingCode = true;
+ clearTimeout(codeScrollTimeout);
+ codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
+ }, { passive: true });
+
+ // Divider drag
+ let isDraggingDivider = false;
+ function startDividerDrag(e) { isDraggingDivider = true; divider.classList.add('dragging'); e.preventDefault(); }
+ function moveDividerDrag(clientY) {
+ if (!isDraggingDivider) return;
+ visualRatio = Math.max(0.2, Math.min(0.85, clientY / window.innerHeight));
+ applyLayout();
+ }
+ function endDividerDrag() { if (!isDraggingDivider) return; isDraggingDivider = false; divider.classList.remove('dragging'); }
+ divider.addEventListener('mousedown', startDividerDrag);
+ window.addEventListener('mousemove', (e) => moveDividerDrag(e.clientY));
+ window.addEventListener('mouseup', endDividerDrag);
+ divider.addEventListener('touchstart', startDividerDrag, { passive: false });
+ window.addEventListener('touchmove', (e) => { if (isDraggingDivider && e.touches[0]) moveDividerDrag(e.touches[0].clientY); }, { passive: true });
+ window.addEventListener('touchend', endDividerDrag);
+
+ // Canvas & Ultra-Fine Vertical Star-Matrix Grid
+ const canvas = document.getElementById('cosmic-canvas');
+ const ctx = canvas.getContext('2d', { alpha: false });
+ let cw = 1, ch = 1, dpr = 1;
+ let cellW = 6, cellH = 8, cols = 1, rows = 1, totalCells = 0;
+ let rBuf, gBuf, bBuf, iBuf, cBuf;
+
+ function allocateGrid() {
+ // Kích thước ô nhỏ & đậm hơn tạo hiệu ứng như sao nhưng vẫn đọc rõ ký tự
+ cellW = densityLevel === 3 ? 4.5 : (densityLevel === 2 ? 5.5 : 8);
+ cellH = densityLevel === 3 ? 6.5 : (densityLevel === 2 ? 8 : 11);
+ cols = Math.max(12, Math.floor(cw / cellW));
+ rows = Math.max(10, Math.floor(ch / cellH));
+ totalCells = cols * rows;
+ rBuf = new Float32Array(totalCells);
+ gBuf = new Float32Array(totalCells);
+ bBuf = new Float32Array(totalCells);
+ iBuf = new Float32Array(totalCells);
+ cBuf = new Uint8Array(totalCells); // Đếm số ký tự ghép chồng tại cùng 1 ô
+ statPixels.textContent = `${cols}×${rows} (${totalCells.toLocaleString('vi-VN')})`;
+ }
+
+ function resizeCanvas() {
+ const rect = visualPanel.getBoundingClientRect();
+ dpr = Math.min(window.devicePixelRatio || 1, 2);
+ cw = Math.max(1, Math.floor(rect.width));
+ ch = Math.max(1, Math.floor(rect.height));
+ canvas.width = cw * dpr;
+ canvas.height = ch * dpr;
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ allocateGrid();
+ }
+ window.addEventListener('resize', resizeCanvas);
+
+ // Orbit controls
+ let isDraggingCam = false, lastX = 0, lastY = 0;
+ canvas.addEventListener('mousedown', (e) => {
+ isDraggingCam = true; lastX = e.clientX; lastY = e.clientY;
+ autoOrbit = false; btnAutoCam.textContent = 'Tự động 3D: TẮT';
+ });
+ window.addEventListener('mousemove', (e) => {
+ if (!isDraggingCam) return;
+ camYaw += (e.clientX - lastX) * 0.0065;
+ camPitch = Math.max(-1.2, Math.min(1.2, camPitch + (e.clientY - lastY) * 0.0065));
+ lastX = e.clientX; lastY = e.clientY;
+ });
+ window.addEventListener('mouseup', () => { isDraggingCam = false; });
+ canvas.addEventListener('wheel', (e) => {
+ e.preventDefault();
+ camDist = Math.max(8.0, Math.min(28.0, camDist + e.deltaY * 0.012));
+ }, { passive: false });
+ canvas.addEventListener('touchstart', (e) => {
+ if (e.touches.length === 1) {
+ isDraggingCam = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+ autoOrbit = false; btnAutoCam.textContent = 'Tự động 3D: TẮT';
+ }
+ }, { passive: true });
+ canvas.addEventListener('touchmove', (e) => {
+ if (isDraggingCam && e.touches.length === 1) {
+ camYaw += (e.touches[0].clientX - lastX) * 0.007;
+ camPitch = Math.max(-1.2, Math.min(1.2, camPitch + (e.touches[0].clientY - lastY) * 0.007));
+ lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+ }
+ }, { passive: true });
+ canvas.addEventListener('touchend', () => { isDraggingCam = false; });
+
+ // 3D Source Particles (Dense star field projected strictly onto vertical grid columns)
+ const nGalaxy = 4800;
+ const galR = new Float32Array(nGalaxy), galAng = new Float32Array(nGalaxy), galY = new Float32Array(nGalaxy), galSpeed = new Float32Array(nGalaxy), galArm = new Uint8Array(nGalaxy);
+ for (let i = 0; i < nGalaxy; i++) {
+ const arm = i % 4;
+ const r = Math.pow(Math.random(), 0.72) * 14.2 + 1.8;
+ const spread = (Math.random() - 0.5) * 0.72 * (0.45 + r * 0.06);
+ galR[i] = r;
+ galAng[i] = (arm / 4) * Math.PI * 2 + r * 0.58 + spread;
+ galY[i] = (Math.random() - 0.5) * 0.85 * Math.exp(-r * 0.14);
+ galSpeed[i] = 0.22 + (3.2 / (r + 2.0));
+ galArm[i] = arm;
+ }
+
+ const nIris = 3200;
+ const irisR = new Float32Array(nIris), irisAng = new Float32Array(nIris), irisZ = new Float32Array(nIris);
+ for (let i = 0; i < nIris; i++) {
+ irisR[i] = 1.05 + Math.pow(Math.random(), 0.88) * 2.15;
+ irisAng[i] = Math.random() * Math.PI * 2;
+ irisZ[i] = (Math.random() - 0.5) * 0.18;
+ }
+
+ const nLid = 1200;
+ const lidX = new Float32Array(nLid), lidY = new Float32Array(nLid);
+ for (let i = 0; i < nLid; i++) {
+ const side = i % 2 === 0 ? 1 : -1;
+ const u = (i / nLid) * 2 - 1;
+ lidX[i] = u * 6.9;
+ lidY[i] = side * Math.pow(Math.max(0, 1 - u * u), 0.78) * 3.35;
+ }
+
+ function clamp(x, lo = 0, hi = 1) { return x < lo ? lo : (x > hi ? hi : x); }
+ function smoothstep(e0, e1, x) { const t = clamp((x - e0) / Math.max(1e-6, e1 - e0)); return t * t * (3 - 2 * t); }
+ function getCurrentPhase(t) { for (let i = 0; i < PHASES.length; i++) if (t >= PHASES[i].start && t <= PHASES[i].end) return PHASES[i]; return PHASES[0]; }
+ function hslToRgb(h, s, l) {
+ const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+ const p = 2 * l - q;
+ const hue2rgb = (p, q, t) => {
+ if (t < 0) t += 1; if (t > 1) t -= 1;
+ if (t < 1/6) return p + (q - p) * 6 * t;
+ if (t < 1/2) return q;
+ if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+ return p;
+ };
+ return [hue2rgb(p, q, h + 1/3) * 255, hue2rgb(p, q, h) * 255, hue2rgb(p, q, h - 1/3) * 255];
+ }
+
+ let lastFrameTime = performance.now(), fpsAccum = 0, fpsCount = 0, currentFps = 60;
+
+ function animate(now) {
+ requestAnimationFrame(animate);
+ const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+ lastFrameTime = now;
+
+ fpsAccum += dt; fpsCount++;
+ if (fpsAccum >= 0.35) {
+ currentFps = Math.round(fpsCount / fpsAccum);
+ statFps.textContent = String(currentFps);
+ fpsAccum = 0; fpsCount = 0;
+ }
+
+ if (!paused) {
+ simTime = (simTime + dt) % TOTAL_CYCLE;
+ sliderTimeline.value = String(Math.floor((simTime / TOTAL_CYCLE) * 1000));
+ }
+
+ const phase = getCurrentPhase(simTime);
+ statPhaseName.textContent = phase.name;
+ cornerHint.textContent = `Pha ${phase.id + 1}: ${phase.name} · ${currentFps} FPS`;
+
+ if (showCode && !userScrollingCode) {
+ const maxScroll = Math.max(0, codeScrollEl.scrollHeight - codeScrollEl.clientHeight);
+ codeScrollEl.scrollTop += (maxScroll * (simTime / TOTAL_CYCLE) - codeScrollEl.scrollTop) * 0.08;
+ }
+
+ if (!showVisual || totalCells === 0) return;
+
+ rBuf.fill(0);
+ gBuf.fill(0);
+ bBuf.fill(0);
+ iBuf.fill(0);
+ cBuf.fill(0);
+
+ const wOpen = smoothstep(0.2, 3.6, simTime) * (1 - smoothstep(35.0, 37.9, simTime));
+ const wGold = smoothstep(4.8, 8.2, simTime) * (1 - smoothstep(19.0, 21.2, simTime));
+ const wGalaxy = smoothstep(9.6, 12.6, simTime) * (1 - smoothstep(23.5, 25.0, simTime));
+ const wEclipse = smoothstep(19.2, 21.5, simTime) * (1 - smoothstep(24.4, 25.8, simTime));
+ const wFlash = Math.exp(-Math.pow((simTime - 26.2) / 0.62, 2));
+ const wRainbow = smoothstep(26.5, 29.0, simTime) * (1 - smoothstep(34.8, 37.4, simTime));
+
+ const collapseSquash = 1 - 0.92 * smoothstep(24.4, 26.1, simTime) * (1 - smoothstep(26.3, 27.6, simTime));
+ const eyeOpenY = Math.max(0.06, wOpen * collapseSquash);
+
+ if (autoOrbit && !paused) {
+ camYaw = 0.34 * Math.sin(simTime * 0.28) * (0.4 + 0.6 * (wGalaxy + wRainbow));
+ camPitch = 0.28 * Math.sin(simTime * 0.21 + 0.7) * (0.35 + 0.65 * (wGalaxy + wRainbow));
+ camRoll = -0.18 * Math.cos(simTime * 0.16) * (wGalaxy + wRainbow);
+ }
+
+ const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+ const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+ const cr = Math.cos(camRoll), sr = Math.sin(camRoll);
+
+ const halfCols = cols * 0.5;
+ const halfRows = rows * 0.5;
+ const fovGrid = Math.min(cols, rows * (cellH / cellW)) * 1.12;
+ const aspectY = cellW / cellH;
+
+ function addGridPoint(x, y, z, r, g, b, weight) {
+ const x1 = x * cy + z * sy;
+ const z1 = -x * sy + z * cy;
+ const y2 = y * cp - z1 * sp;
+ const z2 = y * sp + z1 * cp;
+ const x3 = x1 * cr - y2 * sr;
+ const y3 = x1 * sr + y2 * cr;
+ const depth = z2 + camDist;
+ if (depth < 1.5) return;
+ const scale = fovGrid / depth;
+ const col = (halfCols + x3 * scale) | 0;
+ const row = (halfRows - y3 * scale * aspectY) | 0;
+ if (col >= 0 && col < cols && row >= 0 && row < rows) {
+ const idx = row * cols + col;
+ rBuf[idx] += r * weight;
+ gBuf[idx] += g * weight;
+ bBuf[idx] += b * weight;
+ iBuf[idx] += weight;
+ if (cBuf[idx] < 255) cBuf[idx]++;
+ }
+ }
+
+ let baseR = 48, baseG = 210, baseB = 255;
+ if (wGold > 0.01) { baseR = baseR * (1 - wGold) + 255 * wGold; baseG = baseG * (1 - wGold) + 188 * wGold; baseB = baseB * (1 - wGold) + 64 * wGold; }
+ if (wEclipse > 0.01) { baseR = baseR * (1 - wEclipse) + 255 * wEclipse; baseG = baseG * (1 - wEclipse) + 52 * wEclipse; baseB = baseB * (1 - wEclipse) + 34 * wEclipse; }
+
+ const galVis = Math.max(wGalaxy, wRainbow);
+ if (galVis > 0.02) {
+ const spin = simTime * 0.45;
+ for (let i = 0; i < nGalaxy; i++) {
+ const ang = galAng[i] + spin * galSpeed[i] * 0.45;
+ const r = galR[i];
+ let pr = baseR, pg = baseG, pb = baseB;
+ if (wRainbow > 0.05) {
+ const rgb = hslToRgb((ang / (Math.PI * 2) + r * 0.06 + simTime * 0.08 + 10) % 1, 0.92, 0.6);
+ pr = pr * (1 - wRainbow) + rgb[0] * wRainbow;
+ pg = pg * (1 - wRainbow) + rgb[1] * wRainbow;
+ pb = pb * (1 - wRainbow) + rgb[2] * wRainbow;
+ } else if (galArm[i] % 2 === 1 && wGold > 0.2) {
+ pr = pr * 0.65 + 148 * 0.35; pg = pg * 0.45 + 102 * 0.55; pb = pb * 0.4 + 255 * 0.6;
+ }
+ addGridPoint(Math.cos(ang) * r, galY[i] * eyeOpenY, Math.sin(ang) * r, pr, pg, pb, clamp(1 - r / 16.5) * galVis * 0.62);
+ }
+ }
+
+ for (let i = 0; i < nIris; i++) {
+ const a = irisAng[i] + simTime * 0.35;
+ const r = irisR[i];
+ let ir = baseR, ig = baseG, ib = baseB;
+ if (wRainbow > 0.05) {
+ const rgb = hslToRgb((a / (Math.PI * 2) + simTime * 0.14) % 1, 0.95, 0.64);
+ ir = ir * (1 - wRainbow) + rgb[0] * wRainbow;
+ ig = ig * (1 - wRainbow) + rgb[1] * wRainbow;
+ ib = ib * (1 - wRainbow) + rgb[2] * wRainbow;
+ } else if (r < 1.6) {
+ ir = Math.min(255, ir + 100); ig = Math.min(255, ig + 100); ib = Math.min(255, ib + 100);
+ }
+ addGridPoint(Math.cos(a) * r, Math.sin(a) * r * eyeOpenY, irisZ[i], ir, ig, ib, 0.58 * wOpen);
+ }
+
+ for (let i = 0; i < nLid; i++) {
+ const lx = lidX[i], ly = lidY[i] * eyeOpenY;
+ let lr = baseR + 40, lg = baseG + 35, lb = baseB + 35;
+ if (wRainbow > 0.05) {
+ const rgb = hslToRgb(((lx + 7) / 14 + simTime * 0.09) % 1, 0.85, 0.68);
+ lr = lr * (1 - wRainbow) + rgb[0] * wRainbow;
+ lg = lg * (1 - wRainbow) + rgb[1] * wRainbow;
+ lb = lb * (1 - wRainbow) + rgb[2] * wRainbow;
+ }
+ addGridPoint(lx, ly, 0, Math.min(255, lr), Math.min(255, lg), Math.min(255, lb), 0.72 * wOpen);
+ }
+
+ // Clear pure black
+ ctx.fillStyle = '#000000';
+ ctx.fillRect(0, 0, cw, ch);
+
+ // Small, bold star-like font (Fira Code / IBM Plex Mono) strictly aligned in VERTICAL columns
+ const fontSize = densityLevel === 3 ? 6.5 : (densityLevel === 2 ? 7.5 : 10);
+ ctx.font = `700 ${fontSize}px "Fira Code", "IBM Plex Mono", monospace`;
+ ctx.textAlign = 'center';
+ ctx.textBaseline = 'middle';
+
+ const sLen = MATRIX_STREAM.length;
+ const timeStep = Math.floor(simTime * 10);
+
+ for (let col = 0; col < cols; col++) {
+ const px = col * cellW + cellW * 0.5;
+ for (let row = 0; row < rows; row++) {
+ const idx = row * cols + col;
+ const intensity = iBuf[idx];
+ const py = row * cellH + cellH * 0.5;
+ // Chuỗi chữ cái & dấu "/" thẳng hàng tuyệt đối theo chiều dọc từng cột
+ const ch = MATRIX_STREAM[(row + col * 3 + timeStep) % sLen];
+
+ if (intensity > 0.05) {
+ // Càng nhiều ký tự ghép chồng vào cùng 1 ô (cBuf[idx] lớn) -> càng sáng rực như sao
+ const stackBoost = Math.min(2.2, 1.0 + (cBuf[idx] - 1) * 0.28);
+ const r = Math.min(255, rBuf[idx] * stackBoost) | 0;
+ const g = Math.min(255, gBuf[idx] * stackBoost) | 0;
+ const b = Math.min(255, bBuf[idx] * stackBoost) | 0;
+
+ ctx.fillStyle = `rgb(${r},${g},${b})`;
+ ctx.fillText(ch, px, py);
+
+ // Vẽ chồng thêm 1 lớp siêu sáng ngay đúng trục dọc khi ghép nhiều ký tự
+ if (cBuf[idx] >= 2) {
+ ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, (cBuf[idx] - 1) * 0.18).toFixed(2)})`;
+ ctx.fillText(ch, px, py);
+ }
+ } else {
+ // Nền ma trận chữ cái & "/" mờ thẳng tắp theo cột dọc
+ ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
+ ctx.fillText(ch, px, py);
+ }
+ }
+ }
+
+ // Collapse flash burst
+ if (wFlash > 0.02) {
+ const grad = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 2, cw * 0.5, ch * 0.5, Math.max(cw, ch) * 0.55);
+ grad.addColorStop(0, `rgba(255, 255, 240, ${(wFlash * 0.9).toFixed(2)})`);
+ grad.addColorStop(0.3, `rgba(255, 195, 70, ${(wFlash * 0.6).toFixed(2)})`);
+ grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+ ctx.fillStyle = grad;
+ ctx.fillRect(0, 0, cw, ch);
+ }
+ }
+
+ window.addEventListener('load', () => {
+ applyLayout();
+ lastFrameTime = performance.now();
+ requestAnimationFrame(animate);
+ });
+ })();
+ </script>
+</body>
+</html>
