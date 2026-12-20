@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cosmic Black Hole — Cinematic Web Simulation</title>
+  <title>Cosmic Black Hole — Animated Eye & Ellipse</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,6 +64,10 @@
         class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/15 hover:bg-white/20">
         Tạm dừng
       </button>
+      <button id="btn-speed-quick" type="button" title="Tăng tốc nhanh"
+        class="px-2 py-1.5 rounded-xl text-xs font-mono-code font-medium bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/30">
+        1.0x
+      </button>
       <button id="btn-gear" type="button"
         class="px-2 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15">
         ⚙
@@ -71,10 +75,35 @@
     </div>
 
     <div id="adv-panel" class="hidden flex-col gap-2.5 p-3 rounded-2xl border border-white/15 bg-black/85 backdrop-blur-xl shadow-2xl text-xs">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2 font-mono-code">
-        <span>FPS: <b id="stat-fps" class="text-amber-300">60</b></span>
-        <span>t=<b id="stat-time" class="text-sky-300">0.0s</b></span>
+      <div class="grid grid-cols-3 gap-1.5 border-b border-white/10 pb-2 font-mono-code text-center">
+        <div class="rounded-lg bg-white/5 py-1 px-1">
+          <div class="text-[9px] text-slate-400">FPS</div>
+          <div id="stat-fps" class="text-amber-300 font-semibold">60</div>
+        </div>
+        <div class="rounded-lg bg-white/5 py-1 px-1">
+          <div class="text-[9px] text-slate-400">FRAME</div>
+          <div id="stat-framems" class="text-emerald-300 font-semibold">16.7ms</div>
+        </div>
+        <div class="rounded-lg bg-white/5 py-1 px-1">
+          <div class="text-[9px] text-slate-400">THỜI GIAN</div>
+          <div id="stat-time" class="text-sky-300 font-semibold">0.0s</div>
+        </div>
       </div>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between">
+          <span class="text-slate-300">Tốc độ chuyển động:</span>
+          <span id="stat-speed" class="text-amber-300 font-mono-code font-semibold">1.0x</span>
+        </div>
+        <input id="slider-speed" type="range" min="20" max="500" step="10" value="100" class="cyber-slider w-full" />
+        <div class="flex gap-1 pt-0.5">
+          <button data-speed="0.5" class="speed-btn flex-1 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px] font-mono-code">0.5x</button>
+          <button data-speed="1" class="speed-btn flex-1 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-[10px] font-mono-code">1x</button>
+          <button data-speed="2" class="speed-btn flex-1 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px] font-mono-code">2x</button>
+          <button data-speed="4" class="speed-btn flex-1 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px] font-mono-code">4x</button>
+        </div>
+      </div>
+
       <div class="flex flex-col gap-1">
         <div class="flex justify-between">
           <span class="text-slate-300">Góc nghiêng đĩa:</span>
@@ -90,7 +119,7 @@
         <input id="slider-glow" type="range" min="40" max="150" value="100" class="cyber-slider w-full" />
       </div>
       <div class="flex gap-1.5 pt-1 border-t border-white/10">
-        <button id="btn-reset" class="flex-1 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] hover:bg-white/20">Đặt lại góc nhìn</button>
+        <button id="btn-reset" class="flex-1 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] hover:bg-white/20">Đặt lại mặc định</button>
       </div>
       <div class="text-[10px] text-slate-400 text-center">
         Kéo chuột/chạm để nghiêng & xoay · Cuộn để phóng to
@@ -102,8 +131,8 @@
   <div class="flex flex-col w-full h-full">
     <div id="visual-panel" class="relative w-full overflow-hidden bg-black" style="height: 68%;">
       <canvas id="c" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-      <div class="pointer-events-none absolute bottom-2 right-3 text-[10px] font-mono-code text-white/50 bg-black/50 px-2.5 py-0.5 rounded-full border border-white/10 hidden sm:block">
-        <span id="corner-info">Gravitational Lensing · 60 FPS</span>
+      <div class="pointer-events-none absolute bottom-2 right-3 text-[10px] font-mono-code text-white/75 bg-black/60 px-2.5 py-1 rounded-full border border-white/15 backdrop-blur-sm">
+        <span id="corner-info">1.0x · 60 FPS · 16.7 ms/frame</span>
       </div>
     </div>
     <div id="divider" title="Kéo để chỉnh tỷ lệ Hình ảnh / Code"></div>
@@ -116,33 +145,27 @@
 
 <script>
 (() => {
-  // =========================================================================
-  // 1. HIỂN THỊ CODE ĐỒNG BỘ Ở NỬA DƯỚI
-  // =========================================================================
+  // 1. CODE ĐỒNG BỘ Ở NỬA DƯỚI
   const CODE_LINES = [
-    "# Cinematic Black Hole — Gravitational Lensing & Volumetric Plasma",
-    "def render_gravitational_lensing(ctx, cx, cy, R_bh, t):",
-    "  # 1. Nền không gian đen sâu với sao tinh tế ở xa",
+    "# Cinematic Black Hole — Animated Eye & Rotating Ellipse",
+    "def animate_cosmic_eye(ctx, cx, cy, R_bh, t, speed):",
+    "  # 1. Nền sao tinh tế ở xa",
     "  draw_deep_starfield(ctx, stars, t)",
     "",
-    "  # 2. Quầng Bloom mềm phía sau (trắng nóng -> kem -> cam -> đỏ sẫm -> đen)",
-    "  draw_volumetric_halo(ctx, cx, cy, R_bh * 3.8, glow_gain)",
+    "  # 2. Nhịp thở và dao động nhẹ của hố đen & đĩa bồi tụ",
+    "  breath = 1.0 + 0.03 * sin(t * 2.1)",
+    "  dyn_tilt = tilt_rad + 0.045 * sin(t * 0.9)",
     "",
-    "  # 3. Vòng thấu kính hấp dẫn phía trên & dưới bóng đen (Lensing Arcs)",
-    "  draw_lensing_arch(ctx, R_bh, side=+1, tilt=tilt_angle, t=t)",
-    "  draw_lensing_arch(ctx, R_bh, side=-1, tilt=tilt_angle, t=t)",
+    "  # 3. Vòng elip ngoài chuyển động xoay & vệt sáng chạy dọc viền",
+    "  draw_animated_lensing_ellipse(ctx, R_bh * breath, dyn_tilt, t)",
     "",
-    "  # 4. Nửa sau của đĩa bồi tụ (Accretion Disk — Back Half)",
-    "  draw_accretion_streams(ctx, R_bh, layer='back', t=t)",
+    "  # 4. Đĩa bồi tụ xoáy liên tục (lớp sau -> lớp trước)",
+    "  draw_accretion_streams(ctx, R_bh, dyn_tilt, t, 'back')",
+    "  draw_event_horizon(ctx, cx, cy, R_bh * breath)",
     "",
-    "  # 5. Bóng đen tròn tuyệt đối (Event Horizon) tương phản mạnh ở giữa",
-    "  draw_event_horizon(ctx, cx, cy, R_bh)",
-    "",
-    "  # 6. Photon Ring mỏng rực sáng bám sát mép bóng đen",
-    "  draw_photon_ring(ctx, cx, cy, R_bh * 1.03)",
-    "",
-    "  # 7. Nửa trước của đĩa bồi tụ cắt ngang (tạo bản sắc con mắt nghiêng)",
-    "  draw_accretion_streams(ctx, R_bh, layer='front', t=t)"
+    "  # 5. Con mắt lỗ đen: Photon Ring gợn sóng + cung sáng xoay tròn",
+    "  draw_animated_photon_eye(ctx, R_bh * breath, t)",
+    "  draw_accretion_streams(ctx, R_bh, dyn_tilt, t, 'front')"
   ];
   const codeInner = document.getElementById('code-inner');
   for (let rep = 0; rep < 4; rep++) {
@@ -160,11 +183,10 @@
     });
   }
 
-  // =========================================================================
   // 2. UI & INTERACTION
-  // =========================================================================
   let showVisual = true, showCode = true, visualRatio = 0.68;
   let paused = false, simTime = 0;
+  let speedMult = 1.0;
   let tiltDeg = -11;
   let zoom = 1.0;
   let glowMult = 1.0;
@@ -175,13 +197,17 @@
   const btnV = document.getElementById('btn-visual');
   const btnC = document.getElementById('btn-code');
   const btnPlay = document.getElementById('btn-play');
+  const btnSpeedQuick = document.getElementById('btn-speed-quick');
   const btnGear = document.getElementById('btn-gear');
   const advPanel = document.getElementById('adv-panel');
+  const sliderSpeed = document.getElementById('slider-speed');
   const sliderTilt = document.getElementById('slider-tilt');
   const sliderGlow = document.getElementById('slider-glow');
+  const statSpeed = document.getElementById('stat-speed');
   const statTilt = document.getElementById('stat-tilt');
   const statGlow = document.getElementById('stat-glow');
   const statFps = document.getElementById('stat-fps');
+  const statFrameMs = document.getElementById('stat-framems');
   const statTime = document.getElementById('stat-time');
   const cornerInfo = document.getElementById('corner-info');
   const btnReset = document.getElementById('btn-reset');
@@ -191,7 +217,20 @@
   const ctx = canvas.getContext('2d', { alpha: false });
   let cw = 1, ch = 1, dpr = 1;
 
-  // Khởi tạo sao nền tinh tế (ít, sạch, không nhiễu bẩn)
+  function setSpeed(val) {
+    speedMult = Math.max(0.2, Math.min(5.0, val));
+    const label = speedMult.toFixed(1) + 'x';
+    sliderSpeed.value = Math.round(speedMult * 100);
+    statSpeed.textContent = label;
+    btnSpeedQuick.textContent = label;
+    document.querySelectorAll('.speed-btn').forEach(b => {
+      const active = Math.abs(Number(b.dataset.speed) - speedMult) < 0.05;
+      b.className = active
+        ? 'speed-btn flex-1 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-[10px] font-mono-code text-amber-200'
+        : 'speed-btn flex-1 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px] font-mono-code';
+    });
+  }
+
   let stars = [];
   function buildStars() {
     stars = [];
@@ -210,7 +249,6 @@
     }
   }
 
-  // Khởi tạo các dải khí/plasma xoáy liền mạch cho đĩa bồi tụ
   const N_STREAMS = 64;
   const streams = [];
   for (let i = 0; i < N_STREAMS; i++) {
@@ -218,7 +256,7 @@
     streams.push({
       radiusMult: 1.18 + Math.pow(u, 0.78) * 2.55,
       thickness: 1.8 + Math.random() * 5.2,
-      speed: (0.28 + (1.2 - u) * 0.75) * (Math.random() > 0.15 ? 1 : 0.75),
+      speed: (0.45 + (1.2 - u) * 1.15) * (Math.random() > 0.15 ? 1 : 0.75),
       startAngle: Math.random() * Math.PI * 2,
       arcSpan: 0.55 + Math.random() * 1.35,
       alpha: 0.18 + (1 - u) * 0.58,
@@ -226,18 +264,17 @@
     });
   }
 
-  // Khởi tạo các dải sáng uốn cong của thấu kính hấp dẫn (trên / dưới)
-  const N_LENS_ARCS = 28;
+  const N_LENS_ARCS = 36;
   const lensArcs = [];
   for (let i = 0; i < N_LENS_ARCS; i++) {
     const u = i / N_LENS_ARCS;
     lensArcs.push({
       side: i % 2 === 0 ? 1 : -1,
-      radiusMult: 1.03 + Math.pow(u, 0.92) * 0.72,
-      thickness: 1.6 + (1 - u) * 6.5,
-      speed: 0.35 + (1 - u) * 0.55,
+      radiusMult: 1.04 + Math.pow(u, 0.9) * 0.85,
+      thickness: 1.5 + (1 - u) * 5.5,
+      speed: (0.65 + (1 - u) * 0.9) * (i % 3 === 0 ? -1 : 1),
       offset: Math.random() * Math.PI * 2,
-      span: 0.9 + Math.random() * 1.4,
+      span: 0.45 + Math.random() * 0.85,
       u
     });
   }
@@ -274,9 +311,25 @@
   btnC.onclick = () => { showCode = !showCode; if (!showCode && !showVisual) showVisual = true; applyLayout(); };
   btnPlay.onclick = () => { paused = !paused; btnPlay.textContent = paused ? 'Phát' : 'Tạm dừng'; };
   btnGear.onclick = () => { advPanel.classList.toggle('hidden'); advPanel.classList.toggle('flex'); };
+
+  const quickSpeeds = [1.0, 2.0, 3.0, 4.0, 0.5];
+  btnSpeedQuick.onclick = () => {
+    const idx = quickSpeeds.findIndex(v => Math.abs(v - speedMult) < 0.05);
+    setSpeed(quickSpeeds[(idx + 1) % quickSpeeds.length]);
+  };
+  sliderSpeed.oninput = e => setSpeed(Number(e.target.value) / 100);
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.onclick = () => setSpeed(Number(b.dataset.speed));
+  });
+
   sliderTilt.oninput = e => { tiltDeg = Number(e.target.value); statTilt.textContent = tiltDeg + '°'; };
   sliderGlow.oninput = e => { glowMult = Number(e.target.value) / 100; statGlow.textContent = e.target.value + '%'; };
-  btnReset.onclick = () => { tiltDeg = -11; zoom = 1.0; glowMult = 1.0; sliderTilt.value = -11; sliderGlow.value = 100; statTilt.textContent = '-11°'; statGlow.textContent = '100%'; };
+  btnReset.onclick = () => {
+    tiltDeg = -11; zoom = 1.0; glowMult = 1.0;
+    setSpeed(1.0);
+    sliderTilt.value = -11; sliderGlow.value = 100;
+    statTilt.textContent = '-11°'; statGlow.textContent = '100%';
+  };
 
   let dragDiv = false;
   divider.onmousedown = e => { dragDiv = true; divider.classList.add('dragging'); e.preventDefault(); };
@@ -294,16 +347,17 @@
   });
   window.addEventListener('mouseup', () => { dragCam = false; });
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.55, Math.min(1.85, zoom - e.deltaY * 0.001)); }, { passive: false });
-  window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); } });
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+    if (e.key === '+' || e.key === '=') setSpeed(speedMult + 0.5);
+    if (e.key === '-' || e.key === '_') setSpeed(speedMult - 0.5);
+  });
   window.addEventListener('resize', resize);
 
-  // =========================================================================
-  // 3. RENDER LOOP — VOLUMETRIC PLASMA & GRAVITATIONAL LENSING
-  // =========================================================================
-  let lastNow = performance.now(), fpsAcc = 0, fpsCnt = 0, curFps = 60;
+  // 3. RENDER LOOP — ANIMATED EYE & ROTATING ELLIPSE
+  let lastNow = performance.now(), fpsAcc = 0, fpsCnt = 0, curFps = 60, curFrameMs = 16.7;
 
   function colorForU(u, alpha) {
-    // Gradient mượt: trắng nóng -> vàng kem -> cam rực -> đỏ sẫm -> tan vào đen
     let r, g, b;
     if (u < 0.22) {
       const k = u / 0.22;
@@ -319,45 +373,34 @@
   }
 
   function drawDiskStreams(cx, cy, R, tiltRad, t, layer) {
-    const flatY = 0.23; // độ dẹt phối cảnh 3D của đĩa bồi tụ
+    const flatY = 0.23 + 0.025 * Math.sin(t * 1.1);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(tiltRad);
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
 
-    // Nền đĩa sáng mượt liên tục (không bị rời rạc)
+    const grad = ctx.createRadialGradient(0, 0, R * 1.02, 0, 0, R * 3.85);
     if (layer === 'back') {
-      const bgGrad = ctx.createRadialGradient(0, 0, R * 1.02, 0, 0, R * 3.85);
-      bgGrad.addColorStop(0.00, `rgba(255, 245, 215, ${(0.52 * glowMult).toFixed(2)})`);
-      bgGrad.addColorStop(0.18, `rgba(255, 198, 102, ${(0.42 * glowMult).toFixed(2)})`);
-      bgGrad.addColorStop(0.45, `rgba(232, 105, 32, ${(0.22 * glowMult).toFixed(2)})`);
-      bgGrad.addColorStop(0.75, `rgba(115, 28, 14, ${(0.08 * glowMult).toFixed(2)})`);
-      bgGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
-      ctx.save();
-      ctx.scale(1, flatY);
-      ctx.fillStyle = bgGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 3.85, Math.PI, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      grad.addColorStop(0.00, `rgba(255, 245, 215, ${(0.52 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.18, `rgba(255, 198, 102, ${(0.42 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.45, `rgba(232, 105, 32, ${(0.22 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.75, `rgba(115, 28, 14, ${(0.08 * glowMult).toFixed(2)})`);
     } else {
-      const fgGrad = ctx.createRadialGradient(0, 0, R * 1.02, 0, 0, R * 3.85);
-      fgGrad.addColorStop(0.00, `rgba(255, 248, 222, ${(0.58 * glowMult).toFixed(2)})`);
-      fgGrad.addColorStop(0.18, `rgba(255, 202, 108, ${(0.46 * glowMult).toFixed(2)})`);
-      fgGrad.addColorStop(0.45, `rgba(235, 108, 34, ${(0.24 * glowMult).toFixed(2)})`);
-      fgGrad.addColorStop(0.75, `rgba(115, 28, 14, ${(0.09 * glowMult).toFixed(2)})`);
-      fgGrad.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
-      ctx.save();
-      ctx.scale(1, flatY);
-      ctx.fillStyle = fgGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 3.85, 0, Math.PI);
-      ctx.fill();
-      ctx.restore();
+      grad.addColorStop(0.00, `rgba(255, 248, 222, ${(0.58 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.18, `rgba(255, 202, 108, ${(0.46 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.45, `rgba(235, 108, 34, ${(0.24 * glowMult).toFixed(2)})`);
+      grad.addColorStop(0.75, `rgba(115, 28, 14, ${(0.09 * glowMult).toFixed(2)})`);
     }
+    grad.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
+    ctx.save();
+    ctx.scale(1, flatY);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 3.85, layer === 'back' ? Math.PI : 0, layer === 'back' ? Math.PI * 2 : Math.PI);
+    ctx.fill();
+    ctx.restore();
 
-    // Các vệt plasma xoáy liền mạch có hướng chuyển động
     ctx.scale(1, flatY);
     for (let i = 0; i < streams.length; i++) {
       const s = streams[i];
@@ -365,25 +408,14 @@
       const a0 = s.startAngle + t * s.speed;
       const a1 = a0 + s.arcSpan;
 
-      ctx.strokeStyle = colorForU(s.u, s.alpha * 0.55 * glowMult);
-      ctx.lineWidth = s.thickness * (R / 80);
-      ctx.beginPath();
-      if (layer === 'back') {
-        ctx.arc(0, 0, rx, Math.max(Math.PI, a0 % (Math.PI * 2)), Math.min(Math.PI * 2, a1 % (Math.PI * 2)));
-        ctx.stroke();
-        ctx.arc(0, 0, rx, a0, a1);
-      } else {
-        ctx.arc(0, 0, rx, a0, a1);
-      }
-      // Clip nửa sau / nửa trước sạch sẽ
       ctx.save();
       ctx.beginPath();
-      if (layer === 'back') {
-        ctx.rect(-rx * 1.2, -rx * 1.2, rx * 2.4, rx * 1.2);
-      } else {
-        ctx.rect(-rx * 1.2, 0, rx * 2.4, rx * 1.2);
-      }
+      if (layer === 'back') ctx.rect(-rx * 1.2, -rx * 1.2, rx * 2.4, rx * 1.2);
+      else ctx.rect(-rx * 1.2, 0, rx * 2.4, rx * 1.2);
       ctx.clip();
+
+      ctx.strokeStyle = colorForU(s.u, s.alpha * 0.58 * glowMult);
+      ctx.lineWidth = s.thickness * (R / 80);
       ctx.beginPath();
       ctx.arc(0, 0, rx, a0, a1);
       ctx.stroke();
@@ -392,64 +424,107 @@
     ctx.restore();
   }
 
-  function drawLensingArcs(cx, cy, R, tiltRad, t) {
+  function drawLensingEllipse(cx, cy, R, tiltRad, t) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(tiltRad);
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
 
-    // Vòm thấu kính nền mịn phía trên & dưới bóng đen
+    // Nền elip sáng mềm co giãn nhẹ theo nhịp
+    const pulse = 1.0 + 0.04 * Math.sin(t * 1.8);
     for (const side of [-1, 1]) {
-      const scaleY = side === -1 ? 1.06 : 0.94;
-      const g = ctx.createRadialGradient(0, 0, R * 0.98, 0, 0, R * 1.95);
-      g.addColorStop(0.00, `rgba(255, 250, 232, ${(0.72 * glowMult).toFixed(2)})`);
-      g.addColorStop(0.22, `rgba(255, 200, 102, ${(0.44 * glowMult).toFixed(2)})`);
-      g.addColorStop(0.58, `rgba(210, 82, 24, ${(0.16 * glowMult).toFixed(2)})`);
+      const scaleY = (side === -1 ? 1.06 : 0.94) * pulse;
+      const g = ctx.createRadialGradient(0, 0, R * 0.98, 0, 0, R * 1.98);
+      g.addColorStop(0.00, `rgba(255, 250, 232, ${(0.70 * glowMult).toFixed(2)})`);
+      g.addColorStop(0.22, `rgba(255, 200, 102, ${(0.42 * glowMult).toFixed(2)})`);
+      g.addColorStop(0.58, `rgba(210, 82, 24, ${(0.15 * glowMult).toFixed(2)})`);
       g.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
       ctx.save();
-      ctx.scale(1.04, scaleY);
+      ctx.scale(1.05, scaleY);
       ctx.fillStyle = g;
       ctx.beginPath();
-      if (side === -1) ctx.arc(0, 0, R * 1.95, Math.PI, Math.PI * 2);
-      else ctx.arc(0, 0, R * 1.95, 0, Math.PI);
+      if (side === -1) ctx.arc(0, 0, R * 1.98, Math.PI, Math.PI * 2);
+      else ctx.arc(0, 0, R * 1.98, 0, Math.PI);
       ctx.fill();
       ctx.restore();
     }
 
-    // Các dải sáng uốn cong chuyển động theo hướng quay
+    // Các dải elip ngoài quay liên tục tạo cảm giác dòng năng lượng chuyển động
     for (let i = 0; i < lensArcs.length; i++) {
       const la = lensArcs[i];
-      const r = R * la.radiusMult;
-      const drift = (t * la.speed + la.offset) % Math.PI;
-      ctx.strokeStyle = colorForU(la.u, (0.38 - la.u * 0.22) * glowMult);
+      const r = R * la.radiusMult * pulse;
+      const angleStart = t * la.speed + la.offset;
+      const angleEnd = angleStart + la.span;
+      ctx.strokeStyle = colorForU(la.u, (0.48 - la.u * 0.25) * glowMult);
       ctx.lineWidth = la.thickness * (R / 85);
       ctx.beginPath();
-      if (la.side === 1) {
-        // Vòm trên (bẻ cong ánh sáng từ phía sau đĩa lên đỉnh)
-        ctx.arc(0, 0, r, Math.PI + 0.1 + drift * 0.25, Math.PI * 2 - 0.1 - drift * 0.12);
-      } else {
-        // Vòm dưới
-        ctx.arc(0, 0, r * 0.96, 0.1 + drift * 0.2, Math.PI - 0.1 - drift * 0.15);
-      }
+      ctx.ellipse(0, 0, r * 1.85, r * 0.92, 0, angleStart, angleEnd);
       ctx.stroke();
     }
     ctx.restore();
   }
 
+  function drawAnimatedEyeCore(cx, cy, R, tiltRad, t) {
+    // 1. Bóng đen tròn hoàn hảo có nhịp thở nhẹ
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000000';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Photon Ring xoay tròn & gợn sáng
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltRad + t * 0.9);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(255, 248, 225, ${(0.95 * glowMult).toFixed(2)})`;
+    ctx.lineWidth = Math.max(1.8, R * 0.036);
+    ctx.shadowColor = '#ffaa33';
+    ctx.shadowBlur = Math.round(18 * glowMult);
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.02, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 3. Cung sáng xanh & vàng quay quanh đồng tử (giống con mắt hố đen)
+    ctx.lineCap = 'round';
+    ctx.shadowBlur = 12;
+    ctx.strokeStyle = `rgba(145, 230, 255, ${(0.92 * glowMult).toFixed(2)})`;
+    ctx.shadowColor = '#38bdf8';
+    ctx.lineWidth = Math.max(2.2, R * 0.048);
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.18, t * 1.4, t * 1.4 + 1.05);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 212, 118, ${(0.88 * glowMult).toFixed(2)})`;
+    ctx.shadowColor = '#f59e0b';
+    ctx.lineWidth = Math.max(2.0, R * 0.042);
+    ctx.beginPath();
+    ctx.arc(0, 0, R * 1.12, -t * 1.1 + Math.PI, -t * 1.1 + Math.PI + 1.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    const rawDtMs = now - lastNow;
+    const dt = Math.min(0.05, rawDtMs / 1000);
     lastNow = now;
-    fpsAcc += dt; fpsCnt++;
+
+    fpsAcc += dt;
+    fpsCnt++;
     if (fpsAcc >= 0.35) {
       curFps = Math.round(fpsCnt / fpsAcc);
+      curFrameMs = (fpsAcc / fpsCnt) * 1000;
       statFps.textContent = curFps;
-      fpsAcc = 0; fpsCnt = 0;
+      statFrameMs.textContent = curFrameMs.toFixed(1) + 'ms';
+      fpsAcc = 0;
+      fpsCnt = 0;
     }
-    if (!paused) simTime += dt;
+
+    if (!paused) simTime += dt * speedMult;
     statTime.textContent = simTime.toFixed(1) + 's';
-    cornerInfo.textContent = `Gravitational Lensing · ${curFps} FPS`;
+    cornerInfo.textContent = `${speedMult.toFixed(1)}x · ${curFps} FPS · ${curFrameMs.toFixed(1)} ms/frame`;
 
     if (showCode && !paused) {
       const maxS = Math.max(0, codeScroll.scrollHeight - codeScroll.clientHeight);
@@ -457,12 +532,10 @@
     }
     if (!showVisual) return;
 
-    // 1. NỀN ĐEN SÂU
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, cw, ch);
 
-    // 2. NỀN SAO TINH TẾ
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const tw = s.a * (0.55 + 0.45 * Math.sin(simTime * s.freq + s.ph));
@@ -474,10 +547,10 @@
 
     const cx = cw * 0.5;
     const cy = ch * 0.5;
-    const R = Math.min(cw, ch) * 0.16 * zoom;
-    const tiltRad = (tiltDeg * Math.PI) / 180;
+    const breath = 1.0 + 0.03 * Math.sin(simTime * 2.1);
+    const R = Math.min(cw, ch) * 0.16 * zoom * breath;
+    const tiltRad = ((tiltDeg * Math.PI) / 180) + 0.045 * Math.sin(simTime * 0.9);
 
-    // 3. QUẦNG BLOOM RỘNG MỀM PHÍA SAU (Atmospheric Glow)
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const halo = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 4.4);
@@ -491,32 +564,9 @@
     ctx.fill();
     ctx.restore();
 
-    // 4. VÒNG THẤU KÍNH HẤP DẪN (LENSING) PHÍA TRÊN & DƯỚI
-    drawLensingArcs(cx, cy, R, tiltRad, simTime);
-
-    // 5. NỬA SAU CỦA ĐĨA BỒI TỤ
+    drawLensingEllipse(cx, cy, R, tiltRad, simTime);
     drawDiskStreams(cx, cy, R, tiltRad, simTime, 'back');
-
-    // 6. BÓNG ĐEN TRÒN HOÀN HẢO Ở GIỮA (EVENT HORIZON)
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#000000';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 7. PHOTON RING MỎNG, RỰC SÁNG BÁM SÁT MÉP BÓNG ĐEN
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = `rgba(255, 248, 225, ${(0.95 * glowMult).toFixed(2)})`;
-    ctx.lineWidth = Math.max(1.5, R * 0.032);
-    ctx.shadowColor = '#ffaa33';
-    ctx.shadowBlur = Math.round(18 * glowMult);
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 8. NỬA TRƯỚC CỦA ĐĨA BỒI TỤ CẮT NGANG (GIỮ BẢN SẮC CON MẮT NGHIÊNG)
+    drawAnimatedEyeCore(cx, cy, R, tiltRad, simTime);
     drawDiskStreams(cx, cy, R, tiltRad, simTime, 'front');
   }
 
