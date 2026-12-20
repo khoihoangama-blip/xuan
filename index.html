@@ -1,1198 +1,1084 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cosmic Eye ASCII — Mô phỏng 3D Tương tác</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #000000;
-      --border: rgba(255, 255, 255, 0.14);
-      --glass: rgba(10, 12, 16, 0.72);
-    }
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+ <title>Cosmic Eye ASCII — Mô phỏng 3D Tương tác</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com" />
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+ <style>
+ :root {
+ --bg: #000000;
+ --border: rgba(255, 255, 255, 0.14);
+ --glass: rgba(10, 12, 16, 0.72);
+ }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+ * {
+ box-sizing: border-box;
+ -webkit-tap-highlight-color: transparent;
+ }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: var(--bg);
-      color: #e5e7eb;
-      font-family: 'Inter', sans-serif;
-    }
+ html, body {
+ margin: 0;
+ padding: 0;
+ width: 100%;
+ height: 100%;
+ overflow: hidden;
+ background-color: var(--bg);
+ color: #e5e7eb;
+ font-family: 'Inter', sans-serif;
+ }
 
-    .font-mono-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+ .font-mono-code {
+ font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+ }
 
-    /* Custom sleek range slider */
-    input[type="range"].cyber-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 9999px;
-      outline: none;
-    }
-    input[type="range"].cyber-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-      cursor: pointer;
-    }
-    input[type="range"].cyber-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #38bdf8;
-      border: none;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-      cursor: pointer;
-    }
+ input[type="range"].cyber-slider {
+ -webkit-appearance: none;
+ appearance: none;
+ height: 4px;
+ background: rgba(255, 255, 255, 0.18);
+ border-radius: 9999px;
+ outline: none;
+ }
+ input[type="range"].cyber-slider::-webkit-slider-thumb {
+ -webkit-appearance: none;
+ appearance: none;
+ width: 12px;
+ height: 12px;
+ border-radius: 50%;
+ background: #38bdf8;
+ box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+ cursor: pointer;
+ }
+ input[type="range"].cyber-slider::-moz-range-thumb {
+ width: 12px;
+ height: 12px;
+ border-radius: 50%;
+ background: #38bdf8;
+ border: none;
+ box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+ cursor: pointer;
+ }
 
-    /* Divider handle */
-    #divider {
-      height: 6px;
-      cursor: row-resize;
-      background: #0a0a0c;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease;
-      flex-shrink: 0;
-      z-index: 20;
-      touch-action: none;
-    }
-    #divider:hover, #divider.dragging {
-      background: rgba(56, 189, 248, 0.22);
-    }
-    #divider::after {
-      content: "";
-      width: 44px;
-      height: 2px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.35);
-    }
+ #divider {
+ height: 6px;
+ cursor: row-resize;
+ background: #0a0a0c;
+ border-top: 1px solid rgba(255, 255, 255, 0.12);
+ border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ transition: background 0.2s ease;
+ flex-shrink: 0;
+ z-index: 20;
+ touch-action: none;
+ }
+ #divider:hover, #divider.dragging {
+ background: rgba(56, 189, 248, 0.22);
+ }
+ #divider::after {
+ content: "";
+ width: 44px;
+ height: 2px;
+ border-radius: 9999px;
+ background: rgba(255, 255, 255, 0.35);
+ }
 
-    /* Code viewport scrollbar */
-    #code-scroll-container::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    #code-scroll-container::-webkit-scrollbar-track {
-      background: #000000;
-    }
-    #code-scroll-container::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 9999px;
-    }
+ #code-scroll-container::-webkit-scrollbar {
+ width: 6px;
+ height: 6px;
+ }
+ #code-scroll-container::-webkit-scrollbar-track {
+ background: #000000;
+ }
+ #code-scroll-container::-webkit-scrollbar-thumb {
+ background: rgba(255, 255, 255, 0.18);
+ border-radius: 9999px;
+ }
 
-    .panel-hidden {
-      display: none !important;
-    }
+ .panel-hidden {
+ display: none !important;
+ }
 
-    .code-line {
-      display: flex;
-      line-height: 1.42;
-      white-space: pre;
-      font-size: 11px;
-    }
-    @media (min-width: 768px) {
-      .code-line {
-        font-size: 12px;
-      }
-    }
-    .code-ln {
-      width: 44px;
-      flex-shrink: 0;
-      text-align: right;
-      padding-right: 12px;
-      color: rgba(148, 163, 184, 0.45);
-      user-select: none;
-    }
-    .code-text {
-      color: rgba(226, 232, 240, 0.9);
-    }
-    .code-comment {
-      color: rgba(148, 163, 184, 0.68);
-    }
-    .code-kw {
-      color: #f8fafc;
-      font-weight: 500;
-    }
-    .code-line.active-highlight {
-      background: rgba(56, 189, 248, 0.08);
-    }
-  </style>
+ .code-line {
+ display: flex;
+ line-height: 1.42;
+ white-space: pre;
+ font-size: 11px;
+ }
+ @media (min-width: 768px) {
+ .code-line {
+ font-size: 12px;
+ }
+ }
+ .code-ln {
+ width: 44px;
+ flex-shrink: 0;
+ text-align: right;
+ padding-right: 12px;
+ color: rgba(148, 163, 184, 0.45);
+ user-select: none;
+ }
+ .code-text {
+ color: rgba(226, 232, 240, 0.9);
+ }
+ .code-comment {
+ color: rgba(148, 163, 184, 0.68);
+ }
+ .code-kw {
+ color: #f8fafc;
+ font-weight: 500;
+ }
+ .code-line.active-highlight {
+ background: rgba(56, 189, 248, 0.08);
+ }
+ </style>
 </head>
 <body class="bg-black text-white select-none">
 
-  <!-- TOP-LEFT FIXED GLASSMORPHIC CONTROL PANEL -->
-  <div id="control-hud" class="fixed top-3 left-3 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-xs">
-    <!-- Primary Quick Toggles Row (Always Accessible) -->
-    <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl border border-white/15 bg-black/75 backdrop-blur-md shadow-2xl">
-      <button id="btn-toggle-visual" type="button"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95">
-        <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]" id="dot-visual"></span>
-        Hình ảnh
-      </button>
-
-      <button id="btn-toggle-code" type="button"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" id="dot-code"></span>
-        Code
-      </button>
-
-      <button id="btn-play-pause" type="button" title="Phát / Tạm dừng"
-        class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/15 hover:bg-white/20 active:scale-95 transition-all">
-        Tạm dừng
-      </button>
-
-      <button id="btn-toggle-panel" type="button" title="Mở rộng / Thu gọn bảng điều khiển"
-        class="px-2 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15 transition-all">
-        ⚙
-      </button>
-    </div>
-
-    <!-- Expandable Advanced Control Panel -->
-    <div id="advanced-panel" class="hidden flex-col gap-2.5 p-3 rounded-2xl border border-white/15 bg-black/80 backdrop-blur-xl shadow-2xl text-xs">
-      <!-- Live Telemetry -->
-      <div class="flex items-center justify-between gap-3 pb-2 border-b border-white/10 font-mono-code">
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">FPS:</span>
-          <span id="stat-fps" class="text-sky-300 font-bold">60</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">Điểm ảnh:</span>
-          <span id="stat-pixels" class="text-amber-300 font-bold">0</span>
-        </div>
-      </div>
-
-      <!-- Phase Selector & Timeline -->
-      <div class="flex flex-col gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-medium">Pha hiện tại:</span>
-          <span id="stat-phase-name" class="text-sky-300 font-mono-code text-[11px]">Mở mắt Cyan</span>
-        </div>
-        <input id="slider-timeline" type="range" min="0" max="1000" value="0" class="cyber-slider w-full" />
-        <div class="flex flex-wrap gap-1 pt-0.5">
-          <button data-phase="0" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 border border-white/10 text-[10px]">1. Cyan</button>
-          <button data-phase="1" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px]">2. Vàng</button>
-          <button data-phase="2" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-orange-500/30 border border-white/10 text-[10px]">3. Thiên hà</button>
-          <button data-phase="3" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-red-500/30 border border-white/10 text-[10px]">4. Đỏ</button>
-          <button data-phase="4" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-yellow-500/30 border border-white/10 text-[10px]">5. Bùng nổ</button>
-          <button data-phase="5" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-fuchsia-500/30 border border-white/10 text-[10px]">6. Cầu vồng</button>
-        </div>
-      </div>
-
-      <!-- Detail / Density Slider -->
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center justify-between">
-          <span class="text-slate-300 font-medium">Độ chi tiết (Mật độ pixel)</span>
-          <span id="stat-density-label" class="text-emerald-300 font-mono-code text-[11px]">Cao</span>
-        </div>
-        <input id="slider-density" type="range" min="1" max="3" step="1" value="2" class="cyber-slider w-full" />
-        <div class="flex justify-between text-[10px] text-slate-400">
-          <span>Thường</span>
-          <span>Cao</span>
-          <span>Cực đại (Ultra)</span>
-        </div>
-      </div>
-
-      <!-- Camera & Speed Controls -->
-      <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-        <button id="btn-auto-cam" type="button"
-          class="flex-1 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 text-[11px] font-medium hover:bg-sky-500/30">
-          Tự động 3D: BẬT
-        </button>
-        <button id="btn-reset" type="button"
-          class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] font-medium hover:bg-white/20">
-          Đặt lại
-        </button>
-      </div>
-      <div class="text-[10px] text-slate-400 text-center">
-        Kéo chuột/chạm lên vùng Hình ảnh để xoay 3D · Cuộn để phóng to
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN SPLIT-SCREEN LAYOUT -->
-  <div id="app-container" class="flex flex-col w-full h-full bg-black">
-    <!-- VISUAL PANEL (TOP) -->
-    <div id="visual-panel" class="relative w-full overflow-hidden bg-black" style="height: 54%;">
-      <canvas id="cosmic-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-      <!-- Subtle corner phase indicator -->
-      <div class="pointer-events-none fixed sm:absolute bottom-2 right-3 text-[10px] font-mono-code text-white/45 bg-black/40 px-2 py-0.5 rounded-full border border-white/10 hidden sm:block">
-        <span id="corner-hint">Pha 1 · 60 FPS</span>
-      </div>
-    </div>
-
-    <!-- DRAGGABLE HORIZONTAL DIVIDER -->
-    <div id="divider" title="Kéo để thay đổi tỷ lệ Hình ảnh / Code"></div>
-
-    <!-- CODE PANEL (BOTTOM) -->
-    <div id="code-panel" class="relative w-full overflow-hidden bg-black flex flex-col" style="height: calc(46% - 6px);">
-      <div id="code-scroll-container" class="w-full h-full overflow-y-auto overflow-x-hidden px-2 sm:px-4 py-2 font-mono-code select-text">
-        <div id="code-content"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (() => {
-      // =========================================================================
-      // 1. CẤU HÌNH CÁC PHA CHUYỂN ĐỘNG (PHASESPECS)
-      // =========================================================================
-      const TOTAL_CYCLE = 38.0; // giây cho 1 vòng lặp đầy đủ
-      const PHASES = [
-        { id: 0, name: 'Mở mắt Cyan', start: 0.0, end: 5.5, codeStart: 0 },
-        { id: 1, name: 'Mắt Hoàng Kim', start: 5.5, end: 10.5, codeStart: 60 },
-        { id: 2, name: 'Thiên Hà 3D', start: 10.5, end: 19.5, codeStart: 120 },
-        { id: 3, name: 'Nhật Thực Đỏ', start: 19.5, end: 24.5, codeStart: 185 },
-        { id: 4, name: 'Sụp Đổ & Bùng Nổ', start: 24.5, end: 27.5, codeStart: 235 },
-        { id: 5, name: 'Tinh Vân Cầu Vồng', start: 27.5, end: 35.0, codeStart: 275 },
-        { id: 6, name: 'Khép Mắt', start: 35.0, end: 38.0, codeStart: 325 }
-      ];
-
-      // Bảng ký tự ASCII theo độ sáng (nhiều chi tiết)
-      const ASCII_CHARS = [' ', '·', '.', ':', '-', '=', '+', '*', '#', '%', '@', '░', '▒', '▓', '█'];
-
-      // =========================================================================
-      // 2. MÃ NGUỒN PYTHON MÔ PHỎNG ĐỒNG BỘ (SCROLLING CODE VIEWER)
-      // =========================================================================
-      const PYTHON_SOURCE_LINES = [
-        'import math',
-        'import time',
-        'from dataclasses import dataclass',
-        'from pathlib import Path',
-        'from typing import Dict, List, Optional, Tuple',
-        '',
-        'import numpy as np',
-        'import pygame',
-        '',
-        '# ===================================================================',
-        '# 1. CẤU HÌNH, TIMELINE 38s & BẢNG MÀU GALAXY SẮC NÉT',
-        '# ===================================================================',
-        '@dataclass(frozen=True)',
-        'class PhaseSpec:',
-        '    index: int',
-        '    name: str',
-        '    start: float',
-        '    end: float',
-        '    hotkey: str',
-        '',
-        'PHASE_SPECS: Tuple[PhaseSpec, ...] = (',
-        '    PhaseSpec(0, "MATRIX_BG", 0.0, 2.5, "1"),',
-        '    PhaseSpec(1, "CYAN_EYE", 2.5, 5.5, "2"),',
-        '    PhaseSpec(2, "GOLDEN_EYE", 5.5, 10.5, "3"),',
-        '    PhaseSpec(3, "GALAXY_ORBIT", 10.5, 19.5, "4"),  # Đĩa bụi khí động + dải ngân hà 3D',
-        '    PhaseSpec(4, "RED_ECLIPSE", 19.5, 24.5, "5"),',
-        '    PhaseSpec(5, "COLLAPSE_FLASH", 24.5, 27.5, "6"),',
-        '    PhaseSpec(6, "RAINBOW_NEBULA", 27.5, 35.0, "7"),',
-        '    PhaseSpec(7, "CLOSING_LINE", 35.0, 38.0, "8"),',
-        ')',
-        '',
-        '@dataclass',
-        'class SimConfig:',
-        '    width: int = 1280',
-        '    height: int = 720',
-        '    fps: int = 60',
-        '    # Tăng số lượng điểm ảnh để tạo chuyển động chi tiết hơn',
-        '    n_galaxy_stars: int = 18000     # Dải sao chính xoắn ốc',
-        '    n_dust_particles: int = 24000   # Bụi thiên hà & vòng sáng',
-        '    n_meteor_core: int = 4500       # Thiên thạch lõi phát quang',
-        '    n_eye_iris: int = 9600          # Hạt mống mắt đa lớp',
-        '    n_ambient_matrix: int = 2200    # Nền ký tự Matrix trôi nổi',
-        '    fov: float = 520.0',
-        '    camera_dist: float = 16.5',
-        '',
-        'def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:',
-        '    return max(lo, min(hi, x))',
-        '',
-        'def smoothstep(e0: float, e1: float, x: float) -> float:',
-        '    t = clamp((x - e0) / max(1e-6, e1 - e0))',
-        '    return t * t * (3.0 - 2.0 * t)',
-        '',
-        'def ease_out_cubic(t: float) -> float:',
-        '    t = clamp(t)',
-        '    return 1.0 - (1.0 - t) ** 3',
-        '',
-        'def ease_in_out_cubic(t: float) -> float:',
-        '    t = clamp(t)',
-        '    return 4*t*t*t if t < 0.5 else 1 - ((-2*t + 2) ** 3) / 2',
-        '',
-        '# ===================================================================',
-        '# 2. BẢNG MÀU GALAXY (CYAN / GOLD / ECLIPSE RED / RAINBOW NEBULA)',
-        '# ===================================================================',
-        'class Palette:',
-        '    CYAN_CORE   = np.array([225, 255, 255], dtype=np.float32)',
-        '    CYAN_MID    = np.array([ 48, 198, 255], dtype=np.float32)',
-        '    CYAN_DEEP   = np.array([ 18,  72, 165], dtype=np.float32)',
-        '',
-        '    GOLD_WHITE  = np.array([255, 248, 214], dtype=np.float32)',
-        '    GOLD_BRIGHT = np.array([255, 196,  64], dtype=np.float32)',
-        '    GOLD_AMBER  = np.array([218, 108,  28], dtype=np.float32)',
-        '',
-        '    RED_CORE    = np.array([255, 190, 140], dtype=np.float32)',
-        '    RED_FLARE   = np.array([255,  52,  32], dtype=np.float32)',
-        '    RED_EMBER   = np.array([120,  14,  22], dtype=np.float32)',
-        '',
-        '    @staticmethod',
-        '    def hsv_to_rgb(h: float, s: float, v: float) -> Tuple[int, int, int]:',
-        '        """Chuyển hệ màu HSV sang RGB cho Tinh vân Cầu vồng."""',
-        '        i = int(h * 6.0)',
-        '        f = h * 6.0 - i',
-        '        p = v * (1.0 - s)',
-        '        q = v * (1.0 - f * s)',
-        '        t = v * (1.0 - (1.0 - f) * s)',
-        '        i %= 6',
-        '        rgb = [(v,t,p),(q,v,p),(p,v,t),(p,q,v),(t,p,v),(v,p,q)][i]',
-        '        return int(rgb[0]*255), int(rgb[1]*255), int(rgb[2]*255)',
-        '',
-        '# ===================================================================',
-        '# 3. PHÉP BIẾN ĐỔI 3D & CAMERA TƯƠNG TÁC (YAW / PITCH / ROLL)',
-        '# ===================================================================',
-        'def build_rotation_matrix(yaw: float, pitch: float, roll: float) -> np.ndarray:',
-        '    cy, sy = math.cos(yaw), math.sin(yaw)',
-        '    cp, sp = math.cos(pitch), math.sin(pitch)',
-        '    cr, sr = math.cos(roll), math.sin(roll)',
-        '    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], dtype=np.float32)',
-        '    rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]], dtype=np.float32)',
-        '    rz = np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]], dtype=np.float32)',
-        '    return rz @ rx @ ry',
-        '',
-        'class CameraState:',
-        '    def __init__(self) -> None:',
-        '        self.yaw: float = 0.0',
-        '        self.pitch: float = 0.14',
-        '        self.roll: float = 0.0',
-        '        self.distance: float = 16.5',
-        '        self.auto_orbit: bool = True',
-        '',
-        '    def update(self, sim_time: float, dt: float) -> None:',
-        '        if self.auto_orbit:',
-        '            # Chuyển động nghiêng nhẹ tạo chiều sâu thiên hà 3D',
-        '            self.yaw = 0.36 * math.sin(sim_time * 0.28)',
-        '            self.pitch = 0.24 * math.sin(sim_time * 0.21 + 0.8)',
-        '            self.roll = -0.18 * math.cos(sim_time * 0.17)',
-        '',
-        '# ===================================================================',
-        '# 4. KHỞI TẠO HỆ HẠT MẮT VŨ TRỤ & CÁNH TAY XOẮN ỐC THIÊN HÀ',
-        '# ===================================================================',
-        'class CosmicEyeSystem:',
-        '    def __init__(self, cfg: SimConfig) -> None:',
-        '        self.cfg = cfg',
-        '        self.rng = np.random.default_rng(2026)',
-        '        self.init_galaxy_arms()',
-        '        self.init_iris_rings()',
-        '        self.init_eyelid_contours()',
-        '',
-        '    def init_galaxy_arms(self, n_arms: int = 4) -> None:',
-        '        """Sinh tọa độ xoắn ốc logarit cho các cánh tay thiên hà."""',
-        '        n = self.cfg.n_galaxy_stars',
-        '        arm_idx = self.rng.integers(0, n_arms, size=n)',
-        '        radius = np.power(self.rng.random(n), 0.72) * 14.5',
-        '        angle = (arm_idx / n_arms) * 2.0 * math.pi + radius * 0.62',
-        '        spread = self.rng.normal(0.0, 0.38, size=n) * (1.0 + radius * 0.08)',
-        '        self.gal_x = np.cos(angle + spread) * radius',
-        '        self.gal_z = np.sin(angle + spread) * radius',
-        '        self.gal_y = self.rng.normal(0.0, 0.22, size=n) * np.exp(-radius * 0.12)',
-        '',
-        '    def init_iris_rings(self) -> None:',
-        '        """Tạo cấu trúc sợi tia đồng tâm của mống mắt."""',
-        '        n = self.cfg.n_eye_iris',
-        '        theta = self.rng.uniform(0.0, 2.0 * math.pi, size=n)',
-        '        r = self.rng.uniform(1.05, 3.25, size=n)',
-        '        fiber = 0.12 * np.sin(theta * 24.0 + r * 3.1)',
-        '        self.iris_x = np.cos(theta) * (r + fiber)',
-        '        self.iris_y = np.sin(theta) * (r + fiber)',
-        '        self.iris_z = self.rng.normal(0.0, 0.08, size=n)',
-        '',
-        '    def init_eyelid_contours(self) -> None:',
-        '        """Đường viền mí mắt trên/dưới theo hàm cosin."""',
-        '        u = np.linspace(-1.0, 1.0, 640)',
-        '        self.lid_x = u * 6.8',
-        '        self.lid_y_upper =  np.power(1.0 - u*u, 0.78) * 3.45',
-        '        self.lid_y_lower = -np.power(1.0 - u*u, 0.78) * 3.45',
-        '',
-        '# ===================================================================',
-        '# 5. HÀM CHIẾU 3D -> 2D & TÍCH LŨY LƯỚI KÝ TỰ ASCII PHÁT QUANG',
-        '# ===================================================================',
-        'def accumulate_to_glow(grid: np.ndarray, sx: int, sy: int, color: np.ndarray) -> None:',
-        '    """Cộng dồn cường độ sáng (additive blending) tại mỗi ô pixel ASCII."""',
-        '    h, w, _ = grid.shape',
-        '    if 0 <= sx < w and 0 <= sy < h:',
-        '        grid[sy, sx] = np.minimum(1.0, grid[sy, sx] + color)',
-        '',
-        'def sample_ascii_glyph(intensity: float) -> str:',
-        '    """Ánh xạ độ sáng [0..1] sang ký tự ASCII mật độ tăng dần."""',
-        '    chars = " ·.:-=+*#%@░▒▓█"',
-        '    idx = int(clamp(intensity) * (len(chars) - 1))',
-        '    return chars[idx]',
-        '',
-        'def compute_phase_weights(t: float) -> Dict[str, float]:',
-        '    """Tính trọng số nội suy mượt giữa 7 pha của chu kỳ 38s."""',
-        '    return {',
-        '        "open": smoothstep(0.5, 4.2, t) * (1.0 - smoothstep(35.0, 37.8, t)),',
-        '        "gold": smoothstep(5.0, 8.2, t) * (1.0 - smoothstep(19.0, 21.0, t)),',
-        '        "galaxy": smoothstep(9.8, 12.6, t) * (1.0 - smoothstep(23.8, 25.0, t)),',
-        '        "eclipse": smoothstep(19.0, 21.2, t) * (1.0 - smoothstep(24.2, 25.5, t)),',
-        '        "flash": math.exp(-((t - 26.2) / 0.65) ** 2),',
-        '        "rainbow": smoothstep(26.6, 29.0, t) * (1.0 - smoothstep(34.8, 37.2, t)),',
-        '    }',
-        '',
-        '# ===================================================================',
-        '# 6. HIỆU ỨNG SỤP ĐỔ & BÙNG NỔ NĂNG LƯỢNG (COLLAPSE & FLASH)',
-        '# ===================================================================',
-        'def apply_collapse_transform(y: np.ndarray, t: float) -> np.ndarray:',
-        '    """Ép dẹt toàn bộ mống mắt thành vệt sáng ngang trước khi bùng nổ."""',
-        '    squash = 1.0 - 0.94 * smoothstep(24.5, 26.1, t) * (1.0 - smoothstep(26.3, 27.6, t))',
-        '    return y * squash',
-        '',
-        'def render_matrix_backdrop(ctx, cols: int, rows: int, sim_time: float) -> None:',
-        '    """Vẽ lớp bụi ký tự Matrix mờ phía sau chiều sâu không gian."""',
-        '    for i in range(cols * 2):',
-        '        x = (i * 19 + int(sim_time * 8)) % cols',
-        '        y = (i * 37 + int(sim_time * (14 + i % 7))) % rows',
-        '        glyph = sample_ascii_glyph(0.18 + 0.12 * math.sin(sim_time + i))',
-        '        ctx.fillText(glyph, x * 8, y * 12)',
-        '',
-        '# ===================================================================',
-        '# 7. VÒNG LẶP HIỂN THỊ CHÍNH (60 FPS REQUESTANIMATIONFRAME)',
-        '# ===================================================================',
-        'class Renderer:',
-        '    def __init__(self, system: CosmicEyeSystem, cam: CameraState) -> None:',
-        '        self.system = system',
-        '        self.cam = cam',
-        '        self.sim_time: float = 0.0',
-        '        self.paused: bool = False',
-        '',
-        '    def render_frame(self, dt: float) -> None:',
-        '        if not self.paused:',
-        '            self.sim_time = (self.sim_time + dt) % 38.0',
-        '        weights = compute_phase_weights(self.sim_time)',
-        '        self.cam.update(self.sim_time, dt)',
-        '        rot = build_rotation_matrix(self.cam.yaw, self.cam.pitch, self.cam.roll)',
-        '        # Vẽ từng lớp hạt theo thứ tự xa -> gần với chế độ additive glow',
-        '        self.draw_galaxy_layer(rot, weights)',
-        '        self.draw_iris_layer(rot, weights)',
-        '        self.draw_eyelid_layer(rot, weights)',
-        '',
-        '    def draw_galaxy_layer(self, rot, w) -> None:',
-        '        if w["galaxy"] < 0.01 and w["rainbow"] < 0.01:',
-        '            return',
-        '        # Xoay cánh tay xoắn ốc theo thời gian thực',
-        '        spin = self.sim_time * 0.42',
-        '        pass  # Đã tăng tốc GPU Canvas 2D typed arrays ở frontend',
-        '',
-        '    def draw_iris_layer(self, rot, w) -> None:',
-        '        # Pha màu mống mắt từ Cyan -> Vàng Kim -> Đỏ Nhật Thực -> Cầu Vồng',
-        '        pass',
-        '',
-        '    def draw_eyelid_layer(self, rot, w) -> None:',
-        '        # Bo viền sắc nét với hiệu ứng phát quang (bloom)',
-        '        pass',
-        '',
-        'def handle_input(event) -> None:',
-        '    """Xử lý bật/tắt Hình ảnh, Code, kéo xoay 3D & phóng to."""',
-        '    if event.type == "MOUSE_DRAG":',
-        '        camera.yaw += event.dx * 0.006',
-        '        camera.pitch += event.dy * 0.006',
-        '        camera.auto_orbit = False',
-        '    elif event.type == "WHEEL":',
-        '        camera.distance = clamp(camera.distance - event.delta * 0.02, 7.0, 28.0)',
-        '',
-        'if __name__ == "__main__":',
-        '    config = SimConfig(width=1280, height=720, fps=60)',
-        '    camera = CameraState()',
-        '    system = CosmicEyeSystem(config)',
-        '    renderer = Renderer(system, camera)',
-        '    print("Khởi chạy Cosmic Eye ASCII Engine @ 60 FPS...")',
-      ];
-
-      // Nhân bản có đánh số dòng liên tục để cuộn mượt suốt 38s
-      const EXPANDED_CODE = [];
-      for (let rep = 0; rep < 3; rep++) {
-        for (let i = 0; i < PYTHON_SOURCE_LINES.length; i++) {
-          EXPANDED_CODE.push(PYTHON_SOURCE_LINES[i]);
-        }
-      }
-
-      const codeContentEl = document.getElementById('code-content');
-      const codeScrollEl = document.getElementById('code-scroll-container');
-
-      function escapeHtml(str) {
-        return str
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-      }
-
-      function renderCodeDOM() {
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < EXPANDED_CODE.length; i++) {
-          const raw = EXPANDED_CODE[i];
-          const row = document.createElement('div');
-          row.className = 'code-line';
-
-          const ln = document.createElement('span');
-          ln.className = 'code-ln';
-          ln.textContent = String(i + 1).padStart(3, ' ');
-
-          const tx = document.createElement('span');
-          const trimmed = raw.trimStart();
-          if (trimmed.startsWith('#')) {
-            tx.className = 'code-comment';
-            tx.textContent = raw;
-          } else {
-            tx.className = 'code-text';
-            const commentIdx = raw.indexOf('#');
-            if (commentIdx !== -1) {
-              const before = escapeHtml(raw.slice(0, commentIdx));
-              const after = escapeHtml(raw.slice(commentIdx));
-              tx.innerHTML = `${before}<span class="code-comment">${after}</span>`;
-            } else {
-              tx.textContent = raw;
-            }
-          }
-
-          row.appendChild(ln);
-          row.appendChild(tx);
-          frag.appendChild(row);
-        }
-        codeContentEl.appendChild(frag);
-      }
-      renderCodeDOM();
-
-      // =========================================================================
-      // 3. STATE ĐIỀU KHIỂN GIAO DIỆN & TOGGLES (GÓC TRÁI MÀN HÌNH)
-      // =========================================================================
-      let showVisual = true;
-      let showCode = true;
-      let visualRatio = 0.54; // 54% top, 46% bottom
-      let paused = false;
-      let autoOrbit = true;
-      let densityLevel = 2; // 1: Normal, 2: High, 3: Ultra
-      let simTime = 0.0;
-      let userScrollingCode = false;
-      let codeScrollTimeout = null;
-
-      // Camera 3D
-      let camYaw = 0.0;
-      let camPitch = 0.08;
-      let camRoll = 0.0;
-      let camDist = 16.5;
-
-      const visualPanel = document.getElementById('visual-panel');
-      const codePanel = document.getElementById('code-panel');
-      const divider = document.getElementById('divider');
-      const btnToggleVisual = document.getElementById('btn-toggle-visual');
-      const btnToggleCode = document.getElementById('btn-toggle-code');
-      const dotVisual = document.getElementById('dot-visual');
-      const dotCode = document.getElementById('dot-code');
-      const btnPlayPause = document.getElementById('btn-play-pause');
-      const btnTogglePanel = document.getElementById('btn-toggle-panel');
-      const advancedPanel = document.getElementById('advanced-panel');
-      const sliderTimeline = document.getElementById('slider-timeline');
-      const sliderDensity = document.getElementById('slider-density');
-      const statDensityLabel = document.getElementById('stat-density-label');
-      const statFps = document.getElementById('stat-fps');
-      const statPixels = document.getElementById('stat-pixels');
-      const statPhaseName = document.getElementById('stat-phase-name');
-      const cornerHint = document.getElementById('corner-hint');
-      const btnAutoCam = document.getElementById('btn-auto-cam');
-      const btnReset = document.getElementById('btn-reset');
-
-      function applyLayout() {
-        if (showVisual && showCode) {
-          visualPanel.classList.remove('panel-hidden');
-          codePanel.classList.remove('panel-hidden');
-          divider.classList.remove('panel-hidden');
-          const pct = Math.round(visualRatio * 100);
-          visualPanel.style.height = `${pct}%`;
-          codePanel.style.height = `calc(${100 - pct}% - 6px)`;
-        } else if (showVisual && !showCode) {
-          visualPanel.classList.remove('panel-hidden');
-          codePanel.classList.add('panel-hidden');
-          divider.classList.add('panel-hidden');
-          visualPanel.style.height = '100%';
-        } else if (!showVisual && showCode) {
-          visualPanel.classList.add('panel-hidden');
-          codePanel.classList.remove('panel-hidden');
-          divider.classList.add('panel-hidden');
-          codePanel.style.height = '100%';
-        } else {
-          // Không cho tắt cả hai cùng lúc -> giữ visual mở
-          showVisual = true;
-          visualPanel.classList.remove('panel-hidden');
-          codePanel.classList.add('panel-hidden');
-          divider.classList.add('panel-hidden');
-          visualPanel.style.height = '100%';
-        }
-
-        // Update toggle button styles
-        if (showVisual) {
-          btnToggleVisual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95';
-          dotVisual.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]';
-        } else {
-          btnToggleVisual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
-          dotVisual.className = 'w-2 h-2 rounded-full bg-slate-500';
-        }
-
-        if (showCode) {
-          btnToggleCode.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95';
-          dotCode.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]';
-        } else {
-          btnToggleCode.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
-          dotCode.className = 'w-2 h-2 rounded-full bg-slate-500';
-        }
-
-        resizeCanvas();
-      }
-
-      btnToggleVisual.addEventListener('click', () => {
-        showVisual = !showVisual;
-        if (!showVisual && !showCode) showCode = true;
-        applyLayout();
-      });
-
-      btnToggleCode.addEventListener('click', () => {
-        showCode = !showCode;
-        if (!showCode && !showVisual) showVisual = true;
-        applyLayout();
-      });
-
-      btnPlayPause.addEventListener('click', () => {
-        paused = !paused;
-        btnPlayPause.textContent = paused ? 'Phát' : 'Tạm dừng';
-      });
-
-      btnTogglePanel.addEventListener('click', () => {
-        advancedPanel.classList.toggle('hidden');
-        advancedPanel.classList.toggle('flex');
-      });
-
-      sliderTimeline.addEventListener('input', (e) => {
-        const val = Number(e.target.value) / 1000;
-        simTime = val * TOTAL_CYCLE;
-      });
-
-      document.querySelectorAll('.phase-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.getAttribute('data-phase'));
-          if (PHASES[idx]) {
-            simTime = PHASES[idx].start + 0.2;
-          }
-        });
-      });
-
-      sliderDensity.addEventListener('input', (e) => {
-        densityLevel = Number(e.target.value);
-        statDensityLabel.textContent = densityLevel === 1 ? 'Thường' : (densityLevel === 2 ? 'Cao' : 'Cực đại (Ultra)');
-        initParticleSystem();
-      });
-
-      btnAutoCam.addEventListener('click', () => {
-        autoOrbit = !autoOrbit;
-        btnAutoCam.textContent = autoOrbit ? 'Tự động 3D: BẬT' : 'Tự động 3D: TẮT';
-      });
-
-      btnReset.addEventListener('click', () => {
-        simTime = 0.0;
-        camYaw = 0.0;
-        camPitch = 0.08;
-        camRoll = 0.0;
-        camDist = 16.5;
-        autoOrbit = true;
-        btnAutoCam.textContent = 'Tự động 3D: BẬT';
-        paused = false;
-        btnPlayPause.textContent = 'Tạm dừng';
-      });
-
-      // Detect manual code scrolling so we don't fight the user
-      codeScrollEl.addEventListener('wheel', () => {
-        userScrollingCode = true;
-        clearTimeout(codeScrollTimeout);
-        codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
-      }, { passive: true });
-      codeScrollEl.addEventListener('touchmove', () => {
-        userScrollingCode = true;
-        clearTimeout(codeScrollTimeout);
-        codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
-      }, { passive: true });
-
-      // Draggable Divider
-      let isDraggingDivider = false;
-      function startDividerDrag(e) {
-        isDraggingDivider = true;
-        divider.classList.add('dragging');
-        e.preventDefault();
-      }
-      function moveDividerDrag(clientY) {
-        if (!isDraggingDivider) return;
-        const h = window.innerHeight;
-        visualRatio = Math.max(0.2, Math.min(0.85, clientY / h));
-        applyLayout();
-      }
-      function endDividerDrag() {
-        if (!isDraggingDivider) return;
-        isDraggingDivider = false;
-        divider.classList.remove('dragging');
-      }
-      divider.addEventListener('mousedown', startDividerDrag);
-      window.addEventListener('mousemove', (e) => moveDividerDrag(e.clientY));
-      window.addEventListener('mouseup', endDividerDrag);
-      divider.addEventListener('touchstart', startDividerDrag, { passive: false });
-      window.addEventListener('touchmove', (e) => {
-        if (isDraggingDivider && e.touches[0]) {
-          moveDividerDrag(e.touches[0].clientY);
-        }
-      }, { passive: true });
-      window.addEventListener('touchend', endDividerDrag);
-
-      // =========================================================================
-      // 4. HỆ THỐNG CANVAS & TỐI ƯU HÓA TYPED ARRAYS CHO 60 FPS
-      // =========================================================================
-      const canvas = document.getElementById('cosmic-canvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
-      let cw = 1, ch = 1, dpr = 1;
-
-      function resizeCanvas() {
-        const rect = visualPanel.getBoundingClientRect();
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cw = Math.max(1, Math.floor(rect.width));
-        ch = Math.max(1, Math.floor(rect.height));
-        canvas.width = cw * dpr;
-        canvas.height = ch * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener('resize', resizeCanvas);
-
-      // Mouse / Touch 3D Orbit Controls
-      let isDraggingCam = false;
-      let lastPointerX = 0, lastPointerY = 0;
-
-      canvas.addEventListener('mousedown', (e) => {
-        isDraggingCam = true;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        autoOrbit = false;
-        btnAutoCam.textContent = 'Tự động 3D: TẮT';
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!isDraggingCam) return;
-        const dx = e.clientX - lastPointerX;
-        const dy = e.clientY - lastPointerY;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        camYaw += dx * 0.0065;
-        camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.0065));
-      });
-      window.addEventListener('mouseup', () => { isDraggingCam = false; });
-
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        camDist = Math.max(8.0, Math.min(28.0, camDist + e.deltaY * 0.012));
-      }, { passive: false });
-
-      canvas.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          isDraggingCam = true;
-          lastPointerX = e.touches[0].clientX;
-          lastPointerY = e.touches[0].clientY;
-          autoOrbit = false;
-          btnAutoCam.textContent = 'Tự động 3D: TẮT';
-        }
-      }, { passive: true });
-      canvas.addEventListener('touchmove', (e) => {
-        if (isDraggingCam && e.touches.length === 1) {
-          const dx = e.touches[0].clientX - lastPointerX;
-          const dy = e.touches[0].clientY - lastPointerY;
-          lastPointerX = e.touches[0].clientX;
-          lastPointerY = e.touches[0].clientY;
-          camYaw += dx * 0.007;
-          camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.007));
-        }
-      }, { passive: true });
-      canvas.addEventListener('touchend', () => { isDraggingCam = false; });
-
-      // =========================================================================
-      // 5. KHỞI TẠO HẠT (MẮT, MỐNG MẮT, MÍ MẮT, THIÊN HÀ XOẮN ỐC, BỤI MATRIX)
-      // =========================================================================
-      let nGalaxy = 0, nIris = 0, nLid = 0, nMatrix = 0;
-      let galR, galAng, galY, galSpeed, galArm, galHueShift, galCharIdx;
-      let irisR, irisAng, irisZ, irisFiber, irisCharIdx;
-      let lidX, lidY, lidSide, lidCharIdx;
-      let matX, matY, matSpeed, matCharIdx;
-
-      function initParticleSystem() {
-        const mult = densityLevel === 1 ? 0.55 : (densityLevel === 2 ? 1.0 : 1.75);
-        nGalaxy = Math.floor(2600 * mult);
-        nIris = Math.floor(1700 * mult);
-        nLid = Math.floor(760 * mult);
-        nMatrix = Math.floor(460 * mult);
-
-        // Galaxy Spiral Arms
-        galR = new Float32Array(nGalaxy);
-        galAng = new Float32Array(nGalaxy);
-        galY = new Float32Array(nGalaxy);
-        galSpeed = new Float32Array(nGalaxy);
-        galArm = new Uint8Array(nGalaxy);
-        galHueShift = new Float32Array(nGalaxy);
-        galCharIdx = new Uint8Array(nGalaxy);
-
-        const arms = 4;
-        for (let i = 0; i < nGalaxy; i++) {
-          const arm = i % arms;
-          const r = Math.pow(Math.random(), 0.72) * 14.2 + 1.8;
-          const spread = (Math.random() - 0.5) * 0.85 * (0.45 + r * 0.075);
-          const theta = (arm / arms) * Math.PI * 2 + r * 0.58 + spread;
-          galR[i] = r;
-          galAng[i] = theta;
-          galY[i] = (Math.random() - 0.5) * 1.1 * Math.exp(-r * 0.14);
-          galSpeed[i] = 0.22 + (3.2 / (r + 2.0));
-          galArm[i] = arm;
-          galHueShift[i] = Math.random();
-          galCharIdx[i] = 2 + Math.floor(Math.random() * 10);
-        }
-
-        // Iris Fibrous Rings
-        irisR = new Float32Array(nIris);
-        irisAng = new Float32Array(nIris);
-        irisZ = new Float32Array(nIris);
-        irisFiber = new Float32Array(nIris);
-        irisCharIdx = new Uint8Array(nIris);
-
-        for (let i = 0; i < nIris; i++) {
-          const r = 1.05 + Math.pow(Math.random(), 0.88) * 2.15;
-          const a = Math.random() * Math.PI * 2;
-          irisR[i] = r;
-          irisAng[i] = a;
-          irisZ[i] = (Math.random() - 0.5) * 0.22;
-          irisFiber[i] = Math.sin(a * 22 + r * 3.5);
-          irisCharIdx[i] = 4 + Math.floor(Math.random() * 9);
-        }
-
-        // Eyelid Almond Contours (Upper & Lower)
-        lidX = new Float32Array(nLid);
-        lidY = new Float32Array(nLid);
-        lidSide = new Int8Array(nLid);
-        lidCharIdx = new Uint8Array(nLid);
-
-        for (let i = 0; i < nLid; i++) {
-          const side = i % 2 === 0 ? 1 : -1;
-          const u = (Math.random() * 2 - 1);
-          const thickness = (Math.random() - 0.5) * 0.42;
-          lidX[i] = u * 6.9;
-          lidY[i] = side * Math.pow(Math.max(0, 1 - u * u), 0.78) * 3.35 + thickness;
-          lidSide[i] = side;
-          lidCharIdx[i] = 6 + Math.floor(Math.random() * 8);
-        }
-
-        // Ambient Matrix Backdrop
-        matX = new Float32Array(nMatrix);
-        matY = new Float32Array(nMatrix);
-        matSpeed = new Float32Array(nMatrix);
-        matCharIdx = new Uint8Array(nMatrix);
-        for (let i = 0; i < nMatrix; i++) {
-          matX[i] = Math.random();
-          matY[i] = Math.random();
-          matSpeed[i] = 0.03 + Math.random() * 0.08;
-          matCharIdx[i] = 1 + Math.floor(Math.random() * 6);
-        }
-
-        statPixels.textContent = (nGalaxy + nIris + nLid + nMatrix).toLocaleString('vi-VN');
-      }
-
-      // =========================================================================
-      // 6. CÁC HÀM TOÁN HỌC & CHUYỂN MÀU THEO PHA
-      // =========================================================================
-      function clamp(x, lo = 0, hi = 1) {
-        return x < lo ? lo : (x > hi ? hi : x);
-      }
-      function smoothstep(e0, e1, x) {
-        const t = clamp((x - e0) / Math.max(1e-6, e1 - e0));
-        return t * t * (3 - 2 * t);
-      }
-
-      function getCurrentPhase(t) {
-        for (let i = 0; i < PHASES.length; i++) {
-          if (t >= PHASES[i].start && t <= PHASES[i].end) return PHASES[i];
-        }
-        return PHASES[0];
-      }
-
-      // Precomputed fast color blend helper
-      function rgbStr(r, g, b, a = 1) {
-        return `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(2)})`;
-      }
-
-      function hslToRgb(h, s, l) {
-        let r, g, b;
-        if (s === 0) {
-          r = g = b = l;
-        } else {
-          const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-          const p = 2 * l - q;
-          const hue2rgb = (p, q, t) => {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            if (t < 1/6) return p + (q - p) * 6 * t;
-            if (t < 1/2) return q;
-            if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-            return p;
-          };
-          r = hue2rgb(p, q, h + 1/3);
-          g = hue2rgb(p, q, h);
-          b = hue2rgb(p, q, h - 1/3);
-        }
-        return [r * 255, g * 255, b * 255];
-      }
-
-      // =========================================================================
-      // 7. VÒNG LẶP VẼ CHÍNH 60 FPS
-      // =========================================================================
-      let lastFrameTime = performance.now();
-      let fpsAccum = 0, fpsCount = 0, currentFps = 60;
-
-      function animate(now) {
-        requestAnimationFrame(animate);
-        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-        lastFrameTime = now;
-
-        // Live FPS measurement
-        fpsAccum += dt;
-        fpsCount++;
-        if (fpsAccum >= 0.35) {
-          currentFps = Math.round(fpsCount / fpsAccum);
-          statFps.textContent = String(currentFps);
-          fpsAccum = 0;
-          fpsCount = 0;
-        }
-
-        if (!paused) {
-          simTime = (simTime + dt) % TOTAL_CYCLE;
-          sliderTimeline.value = String(Math.floor((simTime / TOTAL_CYCLE) * 1000));
-        }
-
-        const phase = getCurrentPhase(simTime);
-        statPhaseName.textContent = phase.name;
-        cornerHint.textContent = `Pha ${phase.id + 1}: ${phase.name} · ${currentFps} FPS`;
-
-        // Đồng bộ cuộn Code theo timeline nếu người dùng không tự cuộn
-        if (showCode && !userScrollingCode) {
-          const maxScroll = Math.max(0, codeScrollEl.scrollHeight - codeScrollEl.clientHeight);
-          const progress = simTime / TOTAL_CYCLE;
-          const targetScroll = maxScroll * progress;
-          codeScrollEl.scrollTop += (targetScroll - codeScrollEl.scrollTop) * 0.08;
-        }
-
-        if (!showVisual) return;
-
-        // Clear background pure black
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, cw, ch);
-
-        // Compute phase blend weights
-        const wOpen = smoothstep(0.2, 3.6, simTime) * (1 - smoothstep(35.0, 37.9, simTime));
-        const wGold = smoothstep(4.8, 8.2, simTime) * (1 - smoothstep(19.0, 21.2, simTime));
-        const wGalaxy = smoothstep(9.6, 12.6, simTime) * (1 - smoothstep(23.5, 25.0, simTime));
-        const wEclipse = smoothstep(19.2, 21.5, simTime) * (1 - smoothstep(24.4, 25.8, simTime));
-        const wFlash = Math.exp(-Math.pow((simTime - 26.2) / 0.62, 2));
-        const wRainbow = smoothstep(26.5, 29.0, simTime) * (1 - smoothstep(34.8, 37.4, simTime));
-
-        const collapseSquash = 1 - 0.92 * smoothstep(24.4, 26.1, simTime) * (1 - smoothstep(26.3, 27.6, simTime));
-        const eyeOpenY = Math.max(0.06, wOpen * collapseSquash);
-
-        // Auto 3D camera motion
-        if (autoOrbit && !paused) {
-          camYaw = 0.34 * Math.sin(simTime * 0.28) * (0.4 + 0.6 * (wGalaxy + wRainbow));
-          camPitch = 0.28 * Math.sin(simTime * 0.21 + 0.7) * (0.35 + 0.65 * (wGalaxy + wRainbow));
-          camRoll = -0.18 * Math.cos(simTime * 0.16) * (wGalaxy + wRainbow);
-        }
-
-        // Precompute rotation matrix elements
-        const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
-        const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-        const cr = Math.cos(camRoll), sr = Math.sin(camRoll);
-
-        const cx = cw * 0.5;
-        const cmy = ch * 0.5;
-        const fov = Math.min(cw, ch) * 1.15;
-
-        // Font setup for crisp ASCII pixels
-        const baseFontSize = densityLevel === 3 ? 9 : (densityLevel === 2 ? 10 : 12);
-        ctx.font = `700 ${baseFontSize}px "JetBrains Mono", monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        // 1. MATRIX BACKDROP (subtle floating ASCII dust)
-        const matAlpha = 0.22 + 0.12 * (1 - wOpen);
-        ctx.fillStyle = `rgba(148, 163, 184, ${matAlpha.toFixed(2)})`;
-        for (let i = 0; i < nMatrix; i++) {
-          const mx = matX[i] * cw;
-          const my = ((matY[i] + simTime * matSpeed[i]) % 1) * ch;
-          ctx.fillText(ASCII_CHARS[matCharIdx[i]], mx, my);
-        }
-
-        // Additive glow blending for luminous cosmic eye
-        ctx.globalCompositeOperation = 'lighter';
-
-        // Helper for 3D projection
-        function project(x, y, z) {
-          // Rotate Y
-          const x1 = x * cy + z * sy;
-          const z1 = -x * sy + z * cy;
-          // Rotate X
-          const y2 = y * cp - z1 * sp;
-          const z2 = y * sp + z1 * cp;
-          // Rotate Z (Roll)
-          const x3 = x1 * cr - y2 * sr;
-          const y3 = x1 * sr + y2 * cr;
-          const depth = z2 + camDist;
-          if (depth < 1.5) return null;
-          const scale = fov / depth;
-          return [cx + x3 * scale, cmy - y3 * scale, scale];
-        }
-
-        // Base eye color blend (Cyan -> Gold -> Red Eclipse)
-        let baseR = 48, baseG = 210, baseB = 255;
-        if (wGold > 0.01) {
-          baseR = baseR * (1 - wGold) + 255 * wGold;
-          baseG = baseG * (1 - wGold) + 188 * wGold;
-          baseB = baseB * (1 - wGold) + 64 * wGold;
-        }
-        if (wEclipse > 0.01) {
-          baseR = baseR * (1 - wEclipse) + 255 * wEclipse;
-          baseG = baseG * (1 - wEclipse) + 52 * wEclipse;
-          baseB = baseB * (1 - wEclipse) + 34 * wEclipse;
-        }
-
-        // 2. GALAXY SPIRAL ARMS (Phase 3 & Phase 6)
-        const galVis = Math.max(wGalaxy, wRainbow);
-        if (galVis > 0.02) {
-          const spin = simTime * 0.45;
-          for (let i = 0; i < nGalaxy; i++) {
-            const ang = galAng[i] + spin * galSpeed[i] * 0.45;
-            const r = galR[i];
-            const gx = Math.cos(ang) * r;
-            const gz = Math.sin(ang) * r;
-            const gy = galY[i] * (wRainbow > 0.2 ? 1.45 : 1.0) * eyeOpenY;
-
-            const p = project(gx, gy, gz);
-            if (!p) continue;
-            const sx = p[0], sy_p = p[1];
-            if (sx < -20 || sx > cw + 20 || sy_p < -20 || sy_p > ch + 20) continue;
-
-            const fade = clamp(1 - r / 16.5) * galVis;
-            let pr = baseR, pg = baseG, pb = baseB;
-
-            if (wRainbow > 0.05) {
-              const hue = (ang / (Math.PI * 2) + r * 0.06 + simTime * 0.08 + 10) % 1;
-              const rgb = hslToRgb(hue, 0.92, 0.6);
-              pr = pr * (1 - wRainbow) + rgb[0] * wRainbow;
-              pg = pg * (1 - wRainbow) + rgb[1] * wRainbow;
-              pb = pb * (1 - wRainbow) + rgb[2] * wRainbow;
-            } else if (galArm[i] % 2 === 1 && wGold > 0.2) {
-              // Purple / blue dust accent matching video galaxy
-              pr = pr * 0.65 + 148 * 0.35;
-              pg = pg * 0.45 + 102 * 0.55;
-              pb = pb * 0.4 + 255 * 0.6;
-            }
-
-            ctx.fillStyle = rgbStr(pr, pg, pb, fade * 0.72);
-            ctx.fillText(ASCII_CHARS[galCharIdx[i]], sx, sy_p);
-          }
-        }
-
-        // 3. IRIS FIBROUS RINGS
-        for (let i = 0; i < nIris; i++) {
-          const a = irisAng[i] + simTime * 0.35;
-          const r = irisR[i];
-          const ix = Math.cos(a) * r;
-          const iy = Math.sin(a) * r * eyeOpenY;
-          const iz = irisZ[i];
-          const p = project(ix, iy, iz);
-          if (!p) continue;
-
-          const normR = (r - 1.05) / 2.15;
-          let ir = baseR, ig = baseG, ib = baseB;
-
-          if (wRainbow > 0.05) {
-            const hue = (a / (Math.PI * 2) + simTime * 0.14) % 1;
-            const rgb = hslToRgb(hue, 0.95, 0.64);
-            ir = ir * (1 - wRainbow) + rgb[0] * wRainbow;
-            ig = ig * (1 - wRainbow) + rgb[1] * wRainbow;
-            ib = ib * (1 - wRainbow) + rgb[2] * wRainbow;
-          } else if (normR < 0.28) {
-            // Hot bright inner ring
-            ir = Math.min(255, ir + 110);
-            ig = Math.min(255, ig + 110);
-            ib = Math.min(255, ib + 110);
-          }
-
-          const alpha = (0.38 + 0.52 * (1 - normR * 0.65)) * wOpen;
-          ctx.fillStyle = rgbStr(ir, ig, ib, alpha);
-          ctx.fillText(ASCII_CHARS[irisCharIdx[i]], p[0], p[1]);
-        }
-
-        // 4. EYELID ALMOND CONTOURS
-        for (let i = 0; i < nLid; i++) {
-          const lx = lidX[i];
-          const ly = lidY[i] * eyeOpenY;
-          const p = project(lx, ly, 0);
-          if (!p) continue;
-
-          let lr = baseR + 40, lg = baseG + 35, lb = baseB + 35;
-          if (wRainbow > 0.05) {
-            const hue = ((lx + 7) / 14 + simTime * 0.09) % 1;
-            const rgb = hslToRgb(hue, 0.85, 0.68);
-            lr = lr * (1 - wRainbow) + rgb[0] * wRainbow;
-            lg = lg * (1 - wRainbow) + rgb[1] * wRainbow;
-            lb = lb * (1 - wRainbow) + rgb[2] * wRainbow;
-          }
-          ctx.fillStyle = rgbStr(Math.min(255, lr), Math.min(255, lg), Math.min(255, lb), 0.78 * wOpen);
-          ctx.fillText(ASCII_CHARS[lidCharIdx[i]], p[0], p[1]);
-        }
-
-        // 5. FLASH BURST DURING COLLAPSE (Phase 5)
-        if (wFlash > 0.02) {
-          const grad = ctx.createRadialGradient(cx, cmy, 2, cx, cmy, Math.max(cw, ch) * 0.55);
-          grad.addColorStop(0, `rgba(255, 255, 240, ${(wFlash * 0.92).toFixed(2)})`);
-          grad.addColorStop(0.25, `rgba(255, 195, 70, ${(wFlash * 0.65).toFixed(2)})`);
-          grad.addColorStop(0.6, `rgba(235, 65, 145, ${(wFlash * 0.25).toFixed(2)})`);
-          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, cw, ch);
-        }
-
-        ctx.globalCompositeOperation = 'source-over';
-      }
-
-      // Khởi tạo hệ thống và chạy vòng lặp
-      window.addEventListener('load', () => {
-        applyLayout();
-        initParticleSystem();
-        lastFrameTime = performance.now();
-        requestAnimationFrame(animate);
-      });
-    })();
-  </script>
+ <!-- TOP-LEFT FIXED GLASSMORPHIC CONTROL PANEL -->
+ <div id="control-hud" class="fixed top-3 left-3 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-xs">
+ <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl border border-white/15 bg-black/75 backdrop-blur-md shadow-2xl">
+ <button id="btn-toggle-visual" type="button"
+ class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95">
+ <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]" id="dot-visual"></span>
+ Hình ảnh
+ </button>
+
+ <button id="btn-toggle-code" type="button"
+ class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95">
+ <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" id="dot-code"></span>
+ Code
+ </button>
+
+ <button id="btn-play-pause" type="button" title="Phát / Tạm dừng"
+ class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 text-white border border-white/15 hover:bg-white/20 active:scale-95 transition-all">
+ Tạm dừng
+ </button>
+
+ <button id="btn-toggle-panel" type="button" title="Mở rộng / Thu gọn bảng điều khiển"
+ class="px-2 py-1.5 rounded-xl text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15 transition-all">
+ ⚙
+ </button>
+ </div>
+
+ <div id="advanced-panel" class="hidden flex-col gap-2.5 p-3 rounded-2xl border border-white/15 bg-black/80 backdrop-blur-xl shadow-2xl text-xs">
+ <div class="flex items-center justify-between gap-3 pb-2 border-b border-white/10 font-mono-code">
+ <div class="flex items-center gap-1.5">
+ <span class="text-slate-400">FPS:</span>
+ <span id="stat-fps" class="text-sky-300 font-bold">60</span>
+ </div>
+ <div class="flex items-center gap-1.5">
+ <span class="text-slate-400">Điểm ảnh:</span>
+ <span id="stat-pixels" class="text-amber-300 font-bold">0</span>
+ </div>
+ </div>
+
+ <div class="flex flex-col gap-1.5">
+ <div class="flex items-center justify-between">
+ <span class="text-slate-300 font-medium">Pha hiện tại:</span>
+ <span id="stat-phase-name" class="text-sky-300 font-mono-code text-[11px]">Mở mắt Cyan</span>
+ </div>
+ <input id="slider-timeline" type="range" min="0" max="1000" value="0" class="cyber-slider w-full" />
+ <div class="flex flex-wrap gap-1 pt-0.5">
+ <button data-phase="0" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 border border-white/10 text-[10px]">1. Cyan</button>
+ <button data-phase="1" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-amber-500/30 border border-white/10 text-[10px]">2. Vàng</button>
+ <button data-phase="2" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-orange-500/30 border border-white/10 text-[10px]">3. Thiên hà</button>
+ <button data-phase="3" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-red-500/30 border border-white/10 text-[10px]">4. Đỏ</button>
+ <button data-phase="4" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-yellow-500/30 border border-white/10 text-[10px]">5. Bùng nổ</button>
+ <button data-phase="5" class="phase-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-fuchsia-500/30 border border-white/10 text-[10px]">6. Cầu vồng</button>
+ </div>
+ </div>
+
+ <div class="flex flex-col gap-1">
+ <div class="flex items-center justify-between">
+ <span class="text-slate-300 font-medium">Độ chi tiết (Mật độ pixel)</span>
+ <span id="stat-density-label" class="text-emerald-300 font-mono-code text-[11px]">Cao</span>
+ </div>
+ <input id="slider-density" type="range" min="1" max="3" step="1" value="2" class="cyber-slider w-full" />
+ <div class="flex justify-between text-[10px] text-slate-400">
+ <span>Thường</span>
+ <span>Cao</span>
+ <span>Cực đại (Ultra)</span>
+ </div>
+ </div>
+
+ <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+ <button id="btn-auto-cam" type="button"
+ class="flex-1 py-1.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 text-[11px] font-medium hover:bg-sky-500/30">
+ Tự động 3D: BẬT
+ </button>
+ <button id="btn-reset" type="button"
+ class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 border border-white/15 text-[11px] font-medium hover:bg-white/20">
+ Đặt lại
+ </button>
+ </div>
+ <div class="text-[10px] text-slate-400 text-center">
+ Kéo chuột/chạm lên vùng Hình ảnh để xoay 3D · Cuộn để phóng to
+ </div>
+ </div>
+ </div>
+
+ <!-- MAIN SPLIT-SCREEN LAYOUT -->
+ <div id="app-container" class="flex flex-col w-full h-full bg-black">
+ <div id="visual-panel" class="relative w-full overflow-hidden bg-black" style="height: 54%;">
+ <canvas id="cosmic-canvas" class="block w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+ <div class="pointer-events-none fixed sm:absolute bottom-2 right-3 text-[10px] font-mono-code text-white/45 bg-black/40 px-2 py-0.5 rounded-full border border-white/10 hidden sm:block">
+ <span id="corner-hint">Pha 1 · 60 FPS</span>
+ </div>
+ </div>
+
+ <div id="divider" title="Kéo để thay đổi tỷ lệ Hình ảnh / Code"></div>
+
+ <div id="code-panel" class="relative w-full overflow-hidden bg-black flex flex-col" style="height: calc(46% - 6px);">
+ <div id="code-scroll-container" class="w-full h-full overflow-y-auto overflow-x-hidden px-2 sm:px-4 py-2 font-mono-code select-text">
+ <div id="code-content"></div>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ (() => {
+ const TOTAL_CYCLE = 38.0;
+ const PHASES = [
+ { id: 0, name: 'Mở mắt Cyan', start: 0.0, end: 5.5, codeStart: 0 },
+ { id: 1, name: 'Mắt Hoàng Kim', start: 5.5, end: 10.5, codeStart: 60 },
+ { id: 2, name: 'Thiên Hà 3D', start: 10.5, end: 19.5, codeStart: 120 },
+ { id: 3, name: 'Nhật Thực Đỏ', start: 19.5, end: 24.5, codeStart: 185 },
+ { id: 4, name: 'Sụp Đổ & Bùng Nổ', start: 24.5, end: 27.5, codeStart: 235 },
+ { id: 5, name: 'Tinh Vân Cầu Vồng', start: 27.5, end: 35.0, codeStart: 275 },
+ { id: 6, name: 'Khép Mắt', start: 35.0, end: 38.0, codeStart: 325 }
+ ];
+
+ // CHỈ DÙNG DẤU NGOẶC () VÀ CÁC CON SỐ 0–9
+ const ASCII_CHARS = ['(', ')', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+ const PYTHON_SOURCE_LINES = [
+ 'import math',
+ 'import time',
+ 'from dataclasses import dataclass',
+ 'from pathlib import Path',
+ 'from typing import Dict, List, Optional, Tuple',
+ '',
+ 'import numpy as np',
+ 'import pygame',
+ '',
+ '# ===================================================================',
+ '# 1. CẤU HÌNH, TIMELINE 38s & BẢNG MÀU GALAXY SẮC NÉT',
+ '# ===================================================================',
+ '@dataclass(frozen=True)',
+ 'class PhaseSpec:',
+ ' index: int',
+ ' name: str',
+ ' start: float',
+ ' end: float',
+ ' hotkey: str',
+ '',
+ 'PHASE_SPECS: Tuple[PhaseSpec, ...] = (',
+ ' PhaseSpec(0, "MATRIX_BG", 0.0, 2.5, "1"),',
+ ' PhaseSpec(1, "CYAN_EYE", 2.5, 5.5, "2"),',
+ ' PhaseSpec(2, "GOLDEN_EYE", 5.5, 10.5, "3"),',
+ ' PhaseSpec(3, "GALAXY_ORBIT", 10.5, 19.5, "4"), # Đĩa bụi khí động + dải ngân hà 3D',
+ ' PhaseSpec(4, "RED_ECLIPSE", 19.5, 24.5, "5"),',
+ ' PhaseSpec(5, "COLLAPSE_FLASH", 24.5, 27.5, "6"),',
+ ' PhaseSpec(6, "RAINBOW_NEBULA", 27.5, 35.0, "7"),',
+ ' PhaseSpec(7, "CLOSING_LINE", 35.0, 38.0, "8"),',
+ ')',
+ '',
+ '@dataclass',
+ 'class SimConfig:',
+ ' width: int = 1280',
+ ' height: int = 720',
+ ' fps: int = 60',
+ ' n_galaxy_stars: int = 18000',
+ ' n_dust_particles: int = 24000',
+ ' n_meteor_core: int = 4500',
+ ' n_eye_iris: int = 9600',
+ ' n_ambient_matrix: int = 2200',
+ ' fov: float = 520.0',
+ ' camera_dist: float = 16.5',
+ '',
+ 'def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:',
+ ' return max(lo, min(hi, x))',
+ '',
+ 'def smoothstep(e0: float, e1: float, x: float) -> float:',
+ ' t = clamp((x - e0) / max(1e-6, e1 - e0))',
+ ' return t * t * (3.0 - 2.0 * t)',
+ '',
+ 'def ease_out_cubic(t: float) -> float:',
+ ' t = clamp(t)',
+ ' return 1.0 - (1.0 - t) ** 3',
+ '',
+ 'def ease_in_out_cubic(t: float) -> float:',
+ ' t = clamp(t)',
+ ' return 4*t*t*t if t < 0.5 else 1 - ((-2*t + 2) ** 3) / 2',
+ '',
+ '# ===================================================================',
+ '# 2. BẢNG MÀU GALAXY (CYAN / GOLD / ECLIPSE RED / RAINBOW NEBULA)',
+ '# ===================================================================',
+ 'class Palette:',
+ ' CYAN_CORE = np.array([225, 255, 255], dtype=np.float32)',
+ ' CYAN_MID = np.array([ 48, 198, 255], dtype=np.float32)',
+ ' CYAN_DEEP = np.array([ 18, 72, 165], dtype=np.float32)',
+ '',
+ ' GOLD_WHITE = np.array([255, 248, 214], dtype=np.float32)',
+ ' GOLD_BRIGHT = np.array([255, 196, 64], dtype=np.float32)',
+ ' GOLD_AMBER = np.array([218, 108, 28], dtype=np.float32)',
+ '',
+ ' RED_CORE = np.array([255, 190, 140], dtype=np.float32)',
+ ' RED_FLARE = np.array([255, 52, 32], dtype=np.float32)',
+ ' RED_EMBER = np.array([120, 14, 22], dtype=np.float32)',
+ '',
+ ' @staticmethod',
+ ' def hsv_to_rgb(h: float, s: float, v: float) -> Tuple[int, int, int]:',
+ ' i = int(h * 6.0)',
+ ' f = h * 6.0 - i',
+ ' p = v * (1.0 - s)',
+ ' q = v * (1.0 - f * s)',
+ ' t = v * (1.0 - (1.0 - f) * s)',
+ ' i %= 6',
+ ' rgb = [(v,t,p),(q,v,p),(p,v,t),(p,q,v),(t,p,v),(v,p,q)][i]',
+ ' return int(rgb[0]*255), int(rgb[1]*255), int(rgb[2]*255)',
+ '',
+ '# ===================================================================',
+ '# 3. PHÉP BIẾN ĐỔI 3D & CAMERA TƯƠNG TÁC (YAW / PITCH / ROLL)',
+ '# ===================================================================',
+ 'def build_rotation_matrix(yaw: float, pitch: float, roll: float) -> np.ndarray:',
+ ' cy, sy = math.cos(yaw), math.sin(yaw)',
+ ' cp, sp = math.cos(pitch), math.sin(pitch)',
+ ' cr, sr = math.cos(roll), math.sin(roll)',
+ ' ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]], dtype=np.float32)',
+ ' rx = np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]], dtype=np.float32)',
+ ' rz = np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]], dtype=np.float32)',
+ ' return rz @ rx @ ry',
+ '',
+ 'class CameraState:',
+ ' def __init__(self) -> None:',
+ ' self.yaw: float = 0.0',
+ ' self.pitch: float = 0.14',
+ ' self.roll: float = 0.0',
+ ' self.distance: float = 16.5',
+ ' self.auto_orbit: bool = True',
+ '',
+ ' def update(self, sim_time: float, dt: float) -> None:',
+ ' if self.auto_orbit:',
+ ' self.yaw = 0.36 * math.sin(sim_time * 0.28)',
+ ' self.pitch = 0.24 * math.sin(sim_time * 0.21 + 0.8)',
+ ' self.roll = -0.18 * math.cos(sim_time * 0.17)',
+ '',
+ '# ===================================================================',
+ '# 4. KHỞI TẠO HỆ HẠT MẮT VŨ TRỤ & CÁNH TAY XOẮN ỐC THIÊN HÀ',
+ '# ===================================================================',
+ 'class CosmicEyeSystem:',
+ ' def __init__(self, cfg: SimConfig) -> None:',
+ ' self.cfg = cfg',
+ ' self.rng = np.random.default_rng(2026)',
+ ' self.init_galaxy_arms()',
+ ' self.init_iris_rings()',
+ ' self.init_eyelid_contours()',
+ '',
+ ' def init_galaxy_arms(self, n_arms: int = 4) -> None:',
+ ' n = self.cfg.n_galaxy_stars',
+ ' arm_idx = self.rng.integers(0, n_arms, size=n)',
+ ' radius = np.power(self.rng.random(n), 0.72) * 14.5',
+ ' angle = (arm_idx / n_arms) * 2.0 * math.pi + radius * 0.62',
+ ' spread = self.rng.normal(0.0, 0.38, size=n) * (1.0 + radius * 0.08)',
+ ' self.gal_x = np.cos(angle + spread) * radius',
+ ' self.gal_z = np.sin(angle + spread) * radius',
+ ' self.gal_y = self.rng.normal(0.0, 0.22, size=n) * np.exp(-radius * 0.12)',
+ '',
+ ' def init_iris_rings(self) -> None:',
+ ' n = self.cfg.n_eye_iris',
+ ' theta = self.rng.uniform(0.0, 2.0 * math.pi, size=n)',
+ ' r = self.rng.uniform(1.05, 3.25, size=n)',
+ ' fiber = 0.12 * np.sin(theta * 24.0 + r * 3.1)',
+ ' self.iris_x = np.cos(theta) * (r + fiber)',
+ ' self.iris_y = np.sin(theta) * (r + fiber)',
+ ' self.iris_z = self.rng.normal(0.0, 0.08, size=n)',
+ '',
+ ' def init_eyelid_contours(self) -> None:',
+ ' u = np.linspace(-1.0, 1.0, 640)',
+ ' self.lid_x = u * 6.8',
+ ' self.lid_y_upper = np.power(1.0 - u*u, 0.78) * 3.45',
+ ' self.lid_y_lower = -np.power(1.0 - u*u, 0.78) * 3.45',
+ '',
+ '# ===================================================================',
+ '# 5. HÀM CHIẾU 3D -> 2D & TÍCH LŨY LƯỚI KÝ TỰ ASCII PHÁT QUANG',
+ '# ===================================================================',
+ 'def accumulate_to_glow(grid: np.ndarray, sx: int, sy: int, color: np.ndarray) -> None:',
+ ' h, w, _ = grid.shape',
+ ' if 0 <= sx < w and 0 <= sy < h:',
+ ' grid[sy, sx] = np.minimum(1.0, grid[sy, sx] + color)',
+ '',
+ 'def sample_ascii_glyph(intensity: float) -> str:',
+ ' chars = "()0123456789"',
+ ' idx = int(clamp(intensity) * (len(chars) - 1))',
+ ' return chars[idx]',
+ '',
+ 'def compute_phase_weights(t: float) -> Dict[str, float]:',
+ ' return {',
+ ' "open": smoothstep(0.5, 4.2, t) * (1.0 - smoothstep(35.0, 37.8, t)),',
+ ' "gold": smoothstep(5.0, 8.2, t) * (1.0 - smoothstep(19.0, 21.0, t)),',
+ ' "galaxy": smoothstep(9.8, 12.6, t) * (1.0 - smoothstep(23.8, 25.0, t)),',
+ ' "eclipse": smoothstep(19.0, 21.2, t) * (1.0 - smoothstep(24.2, 25.5, t)),',
+ ' "flash": math.exp(-((t - 26.2) / 0.65) ** 2),',
+ ' "rainbow": smoothstep(26.6, 29.0, t) * (1.0 - smoothstep(34.8, 37.2, t)),',
+ ' }',
+ '',
+ 'def apply_collapse_transform(y: np.ndarray, t: float) -> np.ndarray:',
+ ' squash = 1.0 - 0.94 * smoothstep(24.5, 26.1, t) * (1.0 - smoothstep(26.3, 27.6, t))',
+ ' return y * squash',
+ '',
+ 'class Renderer:',
+ ' def __init__(self, system: CosmicEyeSystem, cam: CameraState) -> None:',
+ ' self.system = system',
+ ' self.cam = cam',
+ ' self.sim_time: float = 0.0',
+ ' self.paused: bool = False',
+ '',
+ ' def render_frame(self, dt: float) -> None:',
+ ' if not self.paused:',
+ ' self.sim_time = (self.sim_time + dt) % 38.0',
+ ' weights = compute_phase_weights(self.sim_time)',
+ ' self.cam.update(self.sim_time, dt)',
+ ' rot = build_rotation_matrix(self.cam.yaw, self.cam.pitch, self.cam.roll)',
+ ' self.draw_galaxy_layer(rot, weights)',
+ ' self.draw_iris_layer(rot, weights)',
+ ' self.draw_eyelid_layer(rot, weights)',
+ '',
+ 'if __name__ == "__main__":',
+ ' config = SimConfig(width=1280, height=720, fps=60)',
+ ' camera = CameraState()',
+ ' system = CosmicEyeSystem(config)',
+ ' renderer = Renderer(system, camera)',
+ ' print("Khởi chạy Cosmic Eye ASCII Engine @ 60 FPS...")',
+ ];
+
+ const EXPANDED_CODE = [];
+ for (let rep = 0; rep < 3; rep++) {
+ for (let i = 0; i < PYTHON_SOURCE_LINES.length; i++) {
+ EXPANDED_CODE.push(PYTHON_SOURCE_LINES[i]);
+ }
+ }
+
+ const codeContentEl = document.getElementById('code-content');
+ const codeScrollEl = document.getElementById('code-scroll-container');
+
+ function escapeHtml(str) {
+ return str
+ .replace(/&/g, '&amp;')
+ .replace(/</g, '&lt;')
+ .replace(/>/g, '&gt;');
+ }
+
+ function renderCodeDOM() {
+ const frag = document.createDocumentFragment();
+ for (let i = 0; i < EXPANDED_CODE.length; i++) {
+ const raw = EXPANDED_CODE[i];
+ const row = document.createElement('div');
+ row.className = 'code-line';
+
+ const ln = document.createElement('span');
+ ln.className = 'code-ln';
+ ln.textContent = String(i + 1).padStart(3, ' ');
+
+ const tx = document.createElement('span');
+ const trimmed = raw.trimStart();
+ if (trimmed.startsWith('#')) {
+ tx.className = 'code-comment';
+ tx.textContent = raw;
+ } else {
+ tx.className = 'code-text';
+ const commentIdx = raw.indexOf('#');
+ if (commentIdx !== -1) {
+ const before = escapeHtml(raw.slice(0, commentIdx));
+ const after = escapeHtml(raw.slice(commentIdx));
+ tx.innerHTML = `${before}<span class="code-comment">${after}</span>`;
+ } else {
+ tx.textContent = raw;
+ }
+ }
+
+ row.appendChild(ln);
+ row.appendChild(tx);
+ frag.appendChild(row);
+ }
+ codeContentEl.appendChild(frag);
+ }
+ renderCodeDOM();
+
+ let showVisual = true;
+ let showCode = true;
+ let visualRatio = 0.54;
+ let paused = false;
+ let autoOrbit = true;
+ let densityLevel = 2;
+ let simTime = 0.0;
+ let userScrollingCode = false;
+ let codeScrollTimeout = null;
+
+ let camYaw = 0.0;
+ let camPitch = 0.08;
+ let camRoll = 0.0;
+ let camDist = 16.5;
+
+ const visualPanel = document.getElementById('visual-panel');
+ const codePanel = document.getElementById('code-panel');
+ const divider = document.getElementById('divider');
+ const btnToggleVisual = document.getElementById('btn-toggle-visual');
+ const btnToggleCode = document.getElementById('btn-toggle-code');
+ const dotVisual = document.getElementById('dot-visual');
+ const dotCode = document.getElementById('dot-code');
+ const btnPlayPause = document.getElementById('btn-play-pause');
+ const btnTogglePanel = document.getElementById('btn-toggle-panel');
+ const advancedPanel = document.getElementById('advanced-panel');
+ const sliderTimeline = document.getElementById('slider-timeline');
+ const sliderDensity = document.getElementById('slider-density');
+ const statDensityLabel = document.getElementById('stat-density-label');
+ const statFps = document.getElementById('stat-fps');
+ const statPixels = document.getElementById('stat-pixels');
+ const statPhaseName = document.getElementById('stat-phase-name');
+ const cornerHint = document.getElementById('corner-hint');
+ const btnAutoCam = document.getElementById('btn-auto-cam');
+ const btnReset = document.getElementById('btn-reset');
+
+ function applyLayout() {
+ if (showVisual && showCode) {
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.remove('panel-hidden');
+ divider.classList.remove('panel-hidden');
+ const pct = Math.round(visualRatio * 100);
+ visualPanel.style.height = `${pct}%`;
+ codePanel.style.height = `calc(${100 - pct}% - 6px)`;
+ } else if (showVisual && !showCode) {
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.add('panel-hidden');
+ divider.classList.add('panel-hidden');
+ visualPanel.style.height = '100%';
+ } else if (!showVisual && showCode) {
+ visualPanel.classList.add('panel-hidden');
+ codePanel.classList.remove('panel-hidden');
+ divider.classList.add('panel-hidden');
+ codePanel.style.height = '100%';
+ } else {
+ showVisual = true;
+ visualPanel.classList.remove('panel-hidden');
+ codePanel.classList.add('panel-hidden');
+ divider.classList.add('panel-hidden');
+ visualPanel.style.height = '100%';
+ }
+
+ if (showVisual) {
+ btnToggleVisual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 hover:bg-sky-500/35 active:scale-95';
+ dotVisual.className = 'w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]';
+ } else {
+ btnToggleVisual.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
+ dotVisual.className = 'w-2 h-2 rounded-full bg-slate-500';
+ }
+
+ if (showCode) {
+ btnToggleCode.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30 active:scale-95';
+ dotCode.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]';
+ } else {
+ btnToggleCode.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white/5 text-slate-400 border border-white/10 hover:bg-white/15 active:scale-95';
+ dotCode.className = 'w-2 h-2 rounded-full bg-slate-500';
+ }
+
+ resizeCanvas();
+ }
+
+ btnToggleVisual.addEventListener('click', () => {
+ showVisual = !showVisual;
+ if (!showVisual && !showCode) showCode = true;
+ applyLayout();
+ });
+
+ btnToggleCode.addEventListener('click', () => {
+ showCode = !showCode;
+ if (!showCode && !showVisual) showVisual = true;
+ applyLayout();
+ });
+
+ btnPlayPause.addEventListener('click', () => {
+ paused = !paused;
+ btnPlayPause.textContent = paused ? 'Phát' : 'Tạm dừng';
+ });
+
+ btnTogglePanel.addEventListener('click', () => {
+ advancedPanel.classList.toggle('hidden');
+ advancedPanel.classList.toggle('flex');
+ });
+
+ sliderTimeline.addEventListener('input', (e) => {
+ const val = Number(e.target.value) / 1000;
+ simTime = val * TOTAL_CYCLE;
+ });
+
+ document.querySelectorAll('.phase-btn').forEach((btn) => {
+ btn.addEventListener('click', () => {
+ const idx = Number(btn.getAttribute('data-phase'));
+ if (PHASES[idx]) {
+ simTime = PHASES[idx].start + 0.2;
+ }
+ });
+ });
+
+ sliderDensity.addEventListener('input', (e) => {
+ densityLevel = Number(e.target.value);
+ statDensityLabel.textContent = densityLevel === 1 ? 'Thường' : (densityLevel === 2 ? 'Cao' : 'Cực đại (Ultra)');
+ initParticleSystem();
+ });
+
+ btnAutoCam.addEventListener('click', () => {
+ autoOrbit = !autoOrbit;
+ btnAutoCam.textContent = autoOrbit ? 'Tự động 3D: BẬT' : 'Tự động 3D: TẮT';
+ });
+
+ btnReset.addEventListener('click', () => {
+ simTime = 0.0;
+ camYaw = 0.0;
+ camPitch = 0.08;
+ camRoll = 0.0;
+ camDist = 16.5;
+ autoOrbit = true;
+ btnAutoCam.textContent = 'Tự động 3D: BẬT';
+ paused = false;
+ btnPlayPause.textContent = 'Tạm dừng';
+ });
+
+ codeScrollEl.addEventListener('wheel', () => {
+ userScrollingCode = true;
+ clearTimeout(codeScrollTimeout);
+ codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
+ }, { passive: true });
+ codeScrollEl.addEventListener('touchmove', () => {
+ userScrollingCode = true;
+ clearTimeout(codeScrollTimeout);
+ codeScrollTimeout = setTimeout(() => { userScrollingCode = false; }, 2200);
+ }, { passive: true });
+
+ let isDraggingDivider = false;
+ function startDividerDrag(e) {
+ isDraggingDivider = true;
+ divider.classList.add('dragging');
+ e.preventDefault();
+ }
+ function moveDividerDrag(clientY) {
+ if (!isDraggingDivider) return;
+ const h = window.innerHeight;
+ visualRatio = Math.max(0.2, Math.min(0.85, clientY / h));
+ applyLayout();
+ }
+ function endDividerDrag() {
+ if (!isDraggingDivider) return;
+ isDraggingDivider = false;
+ divider.classList.remove('dragging');
+ }
+ divider.addEventListener('mousedown', startDividerDrag);
+ window.addEventListener('mousemove', (e) => moveDividerDrag(e.clientY));
+ window.addEventListener('mouseup', endDividerDrag);
+ divider.addEventListener('touchstart', startDividerDrag, { passive: false });
+ window.addEventListener('touchmove', (e) => {
+ if (isDraggingDivider && e.touches[0]) {
+ moveDividerDrag(e.touches[0].clientY);
+ }
+ }, { passive: true });
+ window.addEventListener('touchend', endDividerDrag);
+
+ const canvas = document.getElementById('cosmic-canvas');
+ const ctx = canvas.getContext('2d', { alpha: false });
+ let cw = 1, ch = 1, dpr = 1;
+
+ function resizeCanvas() {
+ const rect = visualPanel.getBoundingClientRect();
+ dpr = Math.min(window.devicePixelRatio || 1, 2);
+ cw = Math.max(1, Math.floor(rect.width));
+ ch = Math.max(1, Math.floor(rect.height));
+ canvas.width = cw * dpr;
+ canvas.height = ch * dpr;
+ ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ }
+ window.addEventListener('resize', resizeCanvas);
+
+ let isDraggingCam = false;
+ let lastPointerX = 0, lastPointerY = 0;
+
+ canvas.addEventListener('mousedown', (e) => {
+ isDraggingCam = true;
+ lastPointerX = e.clientX;
+ lastPointerY = e.clientY;
+ autoOrbit = false;
+ btnAutoCam.textContent = 'Tự động 3D: TẮT';
+ });
+ window.addEventListener('mousemove', (e) => {
+ if (!isDraggingCam) return;
+ const dx = e.clientX - lastPointerX;
+ const dy = e.clientY - lastPointerY;
+ lastPointerX = e.clientX;
+ lastPointerY = e.clientY;
+ camYaw += dx * 0.0065;
+ camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.0065));
+ });
+ window.addEventListener('mouseup', () => { isDraggingCam = false; });
+
+ canvas.addEventListener('wheel', (e) => {
+ e.preventDefault();
+ camDist = Math.max(8.0, Math.min(28.0, camDist + e.deltaY * 0.012));
+ }, { passive: false });
+
+ canvas.addEventListener('touchstart', (e) => {
+ if (e.touches.length === 1) {
+ isDraggingCam = true;
+ lastPointerX = e.touches[0].clientX;
+ lastPointerY = e.touches[0].clientY;
+ autoOrbit = false;
+ btnAutoCam.textContent = 'Tự động 3D: TẮT';
+ }
+ }, { passive: true });
+ canvas.addEventListener('touchmove', (e) => {
+ if (isDraggingCam && e.touches.length === 1) {
+ const dx = e.touches[0].clientX - lastPointerX;
+ const dy = e.touches[0].clientY - lastPointerY;
+ lastPointerX = e.touches[0].clientX;
+ lastPointerY = e.touches[0].clientY;
+ camYaw += dx * 0.007;
+ camPitch = Math.max(-1.2, Math.min(1.2, camPitch + dy * 0.007));
+ }
+ }, { passive: true });
+ canvas.addEventListener('touchend', () => { isDraggingCam = false; });
+
+ let nGalaxy = 0, nIris = 0, nLid = 0, nMatrix = 0;
+ let galR, galAng, galY, galSpeed, galArm, galHueShift, galCharIdx;
+ let irisR, irisAng, irisZ, irisFiber, irisCharIdx;
+ let lidX, lidY, lidSide, lidCharIdx;
+ let matX, matY, matSpeed, matCharIdx;
+
+ function initParticleSystem() {
+ const mult = densityLevel === 1 ? 0.55 : (densityLevel === 2 ? 1.0 : 1.75);
+ nGalaxy = Math.floor(2600 * mult);
+ nIris = Math.floor(1700 * mult);
+ nLid = Math.floor(760 * mult);
+ nMatrix = Math.floor(460 * mult);
+
+ const charLen = ASCII_CHARS.length;
+
+ galR = new Float32Array(nGalaxy);
+ galAng = new Float32Array(nGalaxy);
+ galY = new Float32Array(nGalaxy);
+ galSpeed = new Float32Array(nGalaxy);
+ galArm = new Uint8Array(nGalaxy);
+ galHueShift = new Float32Array(nGalaxy);
+ galCharIdx = new Uint8Array(nGalaxy);
+
+ const arms = 4;
+ for (let i = 0; i < nGalaxy; i++) {
+ const arm = i % arms;
+ const r = Math.pow(Math.random(), 0.72) * 14.2 + 1.8;
+ const spread = (Math.random() - 0.5) * 0.85 * (0.45 + r * 0.075);
+ const theta = (arm / arms) * Math.PI * 2 + r * 0.58 + spread;
+ galR[i] = r;
+ galAng[i] = theta;
+ galY[i] = (Math.random() - 0.5) * 1.1 * Math.exp(-r * 0.14);
+ galSpeed[i] = 0.22 + (3.2 / (r + 2.0));
+ galArm[i] = arm;
+ galHueShift[i] = Math.random();
+ galCharIdx[i] = Math.floor(Math.random() * charLen);
+ }
+
+ irisR = new Float32Array(nIris);
+ irisAng = new Float32Array(nIris);
+ irisZ = new Float32Array(nIris);
+ irisFiber = new Float32Array(nIris);
+ irisCharIdx = new Uint8Array(nIris);
+
+ for (let i = 0; i < nIris; i++) {
+ const r = 1.05 + Math.pow(Math.random(), 0.88) * 2.15;
+ const a = Math.random() * Math.PI * 2;
+ irisR[i] = r;
+ irisAng[i] = a;
+ irisZ[i] = (Math.random() - 0.5) * 0.22;
+ irisFiber[i] = Math.sin(a * 22 + r * 3.5);
+ irisCharIdx[i] = Math.floor(Math.random() * charLen);
+ }
+
+ lidX = new Float32Array(nLid);
+ lidY = new Float32Array(nLid);
+ lidSide = new Int8Array(nLid);
+ lidCharIdx = new Uint8Array(nLid);
+
+ for (let i = 0; i < nLid; i++) {
+ const side = i % 2 === 0 ? 1 : -1;
+ const u = (Math.random() * 2 - 1);
+ const thickness = (Math.random() - 0.5) * 0.42;
+ lidX[i] = u * 6.9;
+ lidY[i] = side * Math.pow(Math.max(0, 1 - u * u), 0.78) * 3.35 + thickness;
+ lidSide[i] = side;
+ lidCharIdx[i] = Math.floor(Math.random() * charLen);
+ }
+
+ matX = new Float32Array(nMatrix);
+ matY = new Float32Array(nMatrix);
+ matSpeed = new Float32Array(nMatrix);
+ matCharIdx = new Uint8Array(nMatrix);
+ for (let i = 0; i < nMatrix; i++) {
+ matX[i] = Math.random();
+ matY[i] = Math.random();
+ matSpeed[i] = 0.03 + Math.random() * 0.08;
+ matCharIdx[i] = Math.floor(Math.random() * charLen);
+ }
+
+ statPixels.textContent = (nGalaxy + nIris + nLid + nMatrix).toLocaleString('vi-VN');
+ }
+
+ function clamp(x, lo = 0, hi = 1) {
+ return x < lo ? lo : (x > hi ? hi : x);
+ }
+ function smoothstep(e0, e1, x) {
+ const t = clamp((x - e0) / Math.max(1e-6, e1 - e0));
+ return t * t * (3 - 2 * t);
+ }
+
+ function getCurrentPhase(t) {
+ for (let i = 0; i < PHASES.length; i++) {
+ if (t >= PHASES[i].start && t <= PHASES[i].end) return PHASES[i];
+ }
+ return PHASES[0];
+ }
+
+ function rgbStr(r, g, b, a = 1) {
+ return `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(2)})`;
+ }
+
+ function hslToRgb(h, s, l) {
+ let r, g, b;
+ if (s === 0) {
+ r = g = b = l;
+ } else {
+ const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+ const p = 2 * l - q;
+ const hue2rgb = (p, q, t) => {
+ if (t < 0) t += 1;
+ if (t > 1) t -= 1;
+ if (t < 1/6) return p + (q - p) * 6 * t;
+ if (t < 1/2) return q;
+ if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+ return p;
+ };
+ r = hue2rgb(p, q, h + 1/3);
+ g = hue2rgb(p, q, h);
+ b = hue2rgb(p, q, h - 1/3);
+ }
+ return [r * 255, g * 255, b * 255];
+ }
+
+ let lastFrameTime = performance.now();
+ let fpsAccum = 0, fpsCount = 0, currentFps = 60;
+
+ function animate(now) {
+ requestAnimationFrame(animate);
+ const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+ lastFrameTime = now;
+
+ fpsAccum += dt;
+ fpsCount++;
+ if (fpsAccum >= 0.35) {
+ currentFps = Math.round(fpsCount / fpsAccum);
+ statFps.textContent = String(currentFps);
+ fpsAccum = 0;
+ fpsCount = 0;
+ }
+
+ if (!paused) {
+ simTime = (simTime + dt) % TOTAL_CYCLE;
+ sliderTimeline.value = String(Math.floor((simTime / TOTAL_CYCLE) * 1000));
+ }
+
+ const phase = getCurrentPhase(simTime);
+ statPhaseName.textContent = phase.name;
+ cornerHint.textContent = `Pha ${phase.id + 1}: ${phase.name} · ${currentFps} FPS`;
+
+ if (showCode && !userScrollingCode) {
+ const maxScroll = Math.max(0, codeScrollEl.scrollHeight - codeScrollEl.clientHeight);
+ const progress = simTime / TOTAL_CYCLE;
+ const targetScroll = maxScroll * progress;
+ codeScrollEl.scrollTop += (targetScroll - codeScrollEl.scrollTop) * 0.08;
+ }
+
+ if (!showVisual) return;
+
+ ctx.fillStyle = '#000000';
+ ctx.fillRect(0, 0, cw, ch);
+
+ const wOpen = smoothstep(0.2, 3.6, simTime) * (1 - smoothstep(35.0, 37.9, simTime));
+ const wGold = smoothstep(4.8, 8.2, simTime) * (1 - smoothstep(19.0, 21.2, simTime));
+ const wGalaxy = smoothstep(9.6, 12.6, simTime) * (1 - smoothstep(23.5, 25.0, simTime));
+ const wEclipse = smoothstep(19.2, 21.5, simTime) * (1 - smoothstep(24.4, 25.8, simTime));
+ const wFlash = Math.exp(-Math.pow((simTime - 26.2) / 0.62, 2));
+ const wRainbow = smoothstep(26.5, 29.0, simTime) * (1 - smoothstep(34.8, 37.4, simTime));
+
+ const collapseSquash = 1 - 0.92 * smoothstep(24.4, 26.1, simTime) * (1 - smoothstep(26.3, 27.6, simTime));
+ const eyeOpenY = Math.max(0.06, wOpen * collapseSquash);
+
+ if (autoOrbit && !paused) {
+ camYaw = 0.34 * Math.sin(simTime * 0.28) * (0.4 + 0.6 * (wGalaxy + wRainbow));
+ camPitch = 0.28 * Math.sin(simTime * 0.21 + 0.7) * (0.35 + 0.65 * (wGalaxy + wRainbow));
+ camRoll = -0.18 * Math.cos(simTime * 0.16) * (wGalaxy + wRainbow);
+ }
+
+ const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+ const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+ const cr = Math.cos(camRoll), sr = Math.sin(camRoll);
+
+ const cx = cw * 0.5;
+ const cmy = ch * 0.5;
+ const fov = Math.min(cw, ch) * 1.15;
+
+ const baseFontSize = densityLevel === 3 ? 9 : (densityLevel === 2 ? 10 : 12);
+ ctx.font = `700 ${baseFontSize}px "JetBrains Mono", monospace`;
+ ctx.textAlign = 'center';
+ ctx.textBaseline = 'middle';
+
+ const matAlpha = 0.22 + 0.12 * (1 - wOpen);
+ ctx.fillStyle = `rgba(148, 163, 184, ${matAlpha.toFixed(2)})`;
+ for (let i = 0; i < nMatrix; i++) {
+ const mx = matX[i] * cw;
+ const my = ((matY[i] + simTime * matSpeed[i]) % 1) * ch;
+ ctx.fillText(ASCII_CHARS[matCharIdx[i]], mx, my);
+ }
+
+ ctx.globalCompositeOperation = 'lighter';
+
+ function project(x, y, z) {
+ const x1 = x * cy + z * sy;
+ const z1 = -x * sy + z * cy;
+ const y2 = y * cp - z1 * sp;
+ const z2 = y * sp + z1 * cp;
+ const x3 = x1 * cr - y2 * sr;
+ const y3 = x1 * sr + y2 * cr;
+ const depth = z2 + camDist;
+ if (depth < 1.5) return null;
+ const scale = fov / depth;
+ return [cx + x3 * scale, cmy - y3 * scale, scale];
+ }
+
+ let baseR = 48, baseG = 210, baseB = 255;
+ if (wGold > 0.01) {
+ baseR = baseR * (1 - wGold) + 255 * wGold;
+ baseG = baseG * (1 - wGold) + 188 * wGold;
+ baseB = baseB * (1 - wGold) + 64 * wGold;
+ }
+ if (wEclipse > 0.01) {
+ baseR = baseR * (1 - wEclipse) + 255 * wEclipse;
+ baseG = baseG * (1 - wEclipse) + 52 * wEclipse;
+ baseB = baseB * (1 - wEclipse) + 34 * wEclipse;
+ }
+
+ const galVis = Math.max(wGalaxy, wRainbow);
+ if (galVis > 0.02) {
+ const spin = simTime * 0.45;
+ for (let i = 0; i < nGalaxy; i++) {
+ const ang = galAng[i] + spin * galSpeed[i] * 0.45;
+ const r = galR[i];
+ const gx = Math.cos(ang) * r;
+ const gz = Math.sin(ang) * r;
+ const gy = galY[i] * (wRainbow > 0.2 ? 1.45 : 1.0) * eyeOpenY;
+
+ const p = project(gx, gy, gz);
+ if (!p) continue;
+ const sx = p[0], sy_p = p[1];
+ if (sx < -20 || sx > cw + 20 || sy_p < -20 || sy_p > ch + 20) continue;
+
+ const fade = clamp(1 - r / 16.5) * galVis;
+ let pr = baseR, pg = baseG, pb = baseB;
+
+ if (wRainbow > 0.05) {
+ const hue = (ang / (Math.PI * 2) + r * 0.06 + simTime * 0.08 + 10) % 1;
+ const rgb = hslToRgb(hue, 0.92, 0.6);
+ pr = pr * (1 - wRainbow) + rgb[0] * wRainbow;
+ pg = pg * (1 - wRainbow) + rgb[1] * wRainbow;
+ pb = pb * (1 - wRainbow) + rgb[2] * wRainbow;
+ } else if (galArm[i] % 2 === 1 && wGold > 0.2) {
+ pr = pr * 0.65 + 148 * 0.35;
+ pg = pg * 0.45 + 102 * 0.55;
+ pb = pb * 0.4 + 255 * 0.6;
+ }
+
+ ctx.fillStyle = rgbStr(pr, pg, pb, fade * 0.72);
+ ctx.fillText(ASCII_CHARS[galCharIdx[i]], sx, sy_p);
+ }
+ }
+
+ for (let i = 0; i < nIris; i++) {
+ const a = irisAng[i] + simTime * 0.35;
+ const r = irisR[i];
+ const ix = Math.cos(a) * r;
+ const iy = Math.sin(a) * r * eyeOpenY;
+ const iz = irisZ[i];
+ const p = project(ix, iy, iz);
+ if (!p) continue;
+
+ const normR = (r - 1.05) / 2.15;
+ let ir = baseR, ig = baseG, ib = baseB;
+
+ if (wRainbow > 0.05) {
+ const hue = (a / (Math.PI * 2) + simTime * 0.14) % 1;
+ const rgb = hslToRgb(hue, 0.95, 0.64);
+ ir = ir * (1 - wRainbow) + rgb[0] * wRainbow;
+ ig = ig * (1 - wRainbow) + rgb[1] * wRainbow;
+ ib = ib * (1 - wRainbow) + rgb[2] * wRainbow;
+ } else if (normR < 0.28) {
+ ir = Math.min(255, ir + 110);
+ ig = Math.min(255, ig + 110);
+ ib = Math.min(255, ib + 110);
+ }
+
+ const alpha = (0.38 + 0.52 * (1 - normR * 0.65)) * wOpen;
+ ctx.fillStyle = rgbStr(ir, ig, ib, alpha);
+ ctx.fillText(ASCII_CHARS[irisCharIdx[i]], p[0], p[1]);
+ }
+
+ for (let i = 0; i < nLid; i++) {
+ const lx = lidX[i];
+ const ly = lidY[i] * eyeOpenY;
+ const p = project(lx, ly, 0);
+ if (!p) continue;
+
+ let lr = baseR + 40, lg = baseG + 35, lb = baseB + 35;
+ if (wRainbow > 0.05) {
+ const hue = ((lx + 7) / 14 + simTime * 0.09) % 1;
+ const rgb = hslToRgb(hue, 0.85, 0.68);
+ lr = lr * (1 - wRainbow) + rgb[0] * wRainbow;
+ lg = lg * (1 - wRainbow) + rgb[1] * wRainbow;
+ lb = lb * (1 - wRainbow) + rgb[2] * wRainbow;
+ }
+ ctx.fillStyle = rgbStr(Math.min(255, lr), Math.min(255, lg), Math.min(255, lb), 0.78 * wOpen);
+ ctx.fillText(ASCII_CHARS[lidCharIdx[i]], p[0], p[1]);
+ }
+
+ if (wFlash > 0.02) {
+ const grad = ctx.createRadialGradient(cx, cmy, 2, cx, cmy, Math.max(cw, ch) * 0.55);
+ grad.addColorStop(0, `rgba(255, 255, 240, ${(wFlash * 0.92).toFixed(2)})`);
+ grad.addColorStop(0.25, `rgba(255, 195, 70, ${(wFlash * 0.65).toFixed(2)})`);
+ grad.addColorStop(0.6, `rgba(235, 65, 145, ${(wFlash * 0.25).toFixed(2)})`);
+ grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+ ctx.fillStyle = grad;
+ ctx.fillRect(0, 0, cw, ch);
+ }
+
+ ctx.globalCompositeOperation = 'source-over';
+ }
+
+ window.addEventListener('load', () => {
+ applyLayout();
+ initParticleSystem();
+ lastFrameTime = performance.now();
+ requestAnimationFrame(animate);
+ });
+ })();
+ </script>
 </body>
 </html>
